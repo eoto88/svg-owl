@@ -18,7 +18,8 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { LanguageService } from './i18n/language.service';
 import { LibraryService } from './library.service';
-import { Drawing, FEATURES, Feature, thumbnail } from './models';
+import { Drawing, FEATURES, Feature, Origin, thumbnail } from './models';
+import { OriginForm } from './origin-form';
 
 @Component({
   selector: 'app-details',
@@ -32,6 +33,7 @@ import { Drawing, FEATURES, Feature, thumbnail } from './models';
     MatFormFieldModule,
     MatIconModule,
     MatInputModule,
+    OriginForm,
   ],
   template: `
     @if (lib.details(); as d) {
@@ -165,6 +167,33 @@ import { Drawing, FEATURES, Feature, thumbnail } from './models';
             <p class="quiet">{{ t().also(a) }}</p>
           }
         </div>
+      }
+
+      <h3>{{ t().origin }}</h3>
+      <app-origin-form [origin]="d.origin" (changed)="lib.update(d.hash, { origin: $event })" />
+      @if (d.series.length) {
+        <p class="quiet">{{ t().originOfSeries }}</p>
+      }
+      @if (link(); as url) {
+        <a mat-button [href]="url" target="_blank" rel="noopener noreferrer">
+          <mat-icon>open_in_new</mat-icon> {{ t().openSource }}
+        </a>
+      }
+      @if (hint(); as h) {
+        <div class="suggestion">
+          <span class="quiet">{{ t().foundInFile(h.text) }}</span>
+          <button mat-button (click)="lib.update(d.hash, { origin: h.missing })">
+            {{ t().use }}
+          </button>
+        </div>
+      }
+      @if (d.licenseTexts.length) {
+        <p class="quiet">{{ t().licenseTexts }}</p>
+        @for (l of d.licenseTexts; track l.id) {
+          <button mat-button [title]="l.path" (click)="lib.openLicenseText(l.id)">
+            <mat-icon>description</mat-icon> {{ l.path.split('/').at(-1) }}
+          </button>
+        }
       }
 
       <h3>{{ t().note }}</h3>
@@ -335,6 +364,28 @@ export class DetailsPanel {
       ...(f.text ? [m.text] : []),
       ...(f.bitmap ? [m.bitmap] : []),
     ].join(' · ');
+  });
+
+  /** Only web addresses become links. */
+  protected readonly link = computed(() => {
+    const source = this.lib.details()?.origin.source ?? '';
+    return /^https?:\/\//i.test(source) && URL.canParse(source) ? source : null;
+  });
+  /** What the file says about itself, as long as it can fill an empty field. */
+  protected readonly hint = computed(() => {
+    const d = this.lib.details();
+    const found = d?.features.origin;
+    if (!d || !found) return null;
+    const missing: Partial<Origin> = Object.fromEntries(
+      Object.entries(found).filter(([field, v]) => v && !d.origin[field as keyof Origin]),
+    );
+    if (!Object.keys(missing).length) return null;
+    if (missing.license && !d.origin.commercial)
+      missing.commercial = this.lib.usualRights(missing.license);
+    const text = [found.author, this.lib.licenseLabel(found.license), found.source]
+      .filter(Boolean)
+      .join(' · ');
+    return { missing, text };
   });
 
   constructor() {

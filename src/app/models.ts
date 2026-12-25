@@ -21,11 +21,40 @@ export interface Results {
 export interface Facets {
   tags: { tag: string; n: number }[];
   folders: { folder: string; n: number }[];
+  licenses: { license: string; n: number }[];
 }
 
 /** Known tag; the tags that people create themselves have no translation. */
 export interface VocabularyEntry {
   tag: string;
+  label: { en: string; fr: string };
+}
+
+export const COMMERCIAL = ['yes', 'conditions', 'no'] as const;
+export type Commercial = (typeof COMMERCIAL)[number] | '';
+
+/** Where a drawing comes from; an empty text means unknown. */
+export interface Origin {
+  author: string;
+  source: string;
+  /** Id of a known license, or any text. */
+  license: string;
+  commercial: Commercial;
+  credit: string;
+}
+
+export const NO_ORIGIN: Origin = {
+  author: '',
+  source: '',
+  license: '',
+  commercial: '',
+  credit: '',
+};
+
+export interface License {
+  id: string;
+  /** What this license usually allows. */
+  commercial: Commercial;
   label: { en: string; fr: string };
 }
 
@@ -40,6 +69,7 @@ export const OTHER_FLAGS = [
   'duplicates',
   'suggestions',
   'untagged',
+  'no_origin',
   'error',
 ] as const;
 export type Flag = Feature | (typeof OTHER_FLAGS)[number];
@@ -55,11 +85,16 @@ export interface Details {
     text?: boolean;
     bitmap?: boolean;
     complexity?: string;
+    /** Found in the metadata of the file. */
+    origin?: Pick<Origin, 'author' | 'source' | 'license'>;
   };
   corrections: Partial<Record<Feature, boolean>>;
   error: string | null;
   favorite: boolean;
   note: string;
+  origin: Origin;
+  /** License files delivered with the drawing. */
+  licenseTexts: { id: number; path: string }[];
   tags: { tag: string; source: string; state: 'accepted' | 'suggested'; score: number | null }[];
   files: { id: number; path: string; fullPath: string; size: number; companions: string[] }[];
   series: { id: number; hash: string; path: string; background: Background }[];
@@ -68,6 +103,7 @@ export interface Details {
 export interface Change {
   favorite?: boolean;
   note?: string;
+  origin?: Partial<Origin>;
   corrections?: Partial<Record<Feature, boolean | null>>;
   tags?: { add?: string[]; remove?: string[] };
 }
@@ -93,6 +129,8 @@ export interface Filters {
   colors: string;
   complexity: string;
   folder: string;
+  license: string;
+  commercial: Commercial | 'unknown';
   tags: string[];
   group: boolean;
 }
@@ -103,6 +141,8 @@ export const NO_FILTERS: Filters = {
   colors: '',
   complexity: '',
   folder: '',
+  license: '',
+  commercial: '',
   tags: [],
   group: true,
 };

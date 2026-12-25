@@ -11,11 +11,15 @@ import { findSeries } from './series.mjs';
 import { tagsFromText } from './words.mjs';
 
 const COMPANIONS = new Set(['.dxf', '.ai', '.eps', '.pdf', '.lbrn', '.lbrn2']);
+/** "License free.txt", "ReadMe - Terms of use.txt", but not "license plate.pdf". */
+const LICENSE_TEXT = /\b(?:licen[cs]es?(?![ _-]*plate)|read ?me|terms)\b.*\.(?:txt|md|rtf|pdf)$/i;
 const TIMEOUT = 60_000;
 
 /** Changes when the vocabulary, the rules or the companion files change: tags and series to redo. */
-function signature(companions) {
-  const h = createHash('sha256').update(JSON.stringify([...companions].sort()));
+function signature(companions, licenses) {
+  const h = createHash('sha256').update(
+    JSON.stringify([[...companions].sort(), [...licenses].sort()]),
+  );
   for (const f of ['vocabulary.json', 'words.mjs', 'series.mjs', 'db.mjs'])
     h.update(readFileSync(join(import.meta.dirname, f)));
   if (existsSync(LOCAL_VOCABULARY)) h.update(readFileSync(LOCAL_VOCABULARY));
@@ -27,6 +31,7 @@ const isMacCopy = (name) => name.startsWith('._') || name === '__MACOSX';
 export async function scan(root) {
   const svgs = [];
   const companions = new Map(); // name without extension → files
+  const licenses = [];
   let ignored = 0;
   async function visit(relative, hidden) {
     for (const e of await readdir(join(root, relative), { withFileTypes: true })) {
@@ -35,6 +40,8 @@ export async function scan(root) {
       if (e.isDirectory()) await visit(path, skip);
       else if (e.isFile()) {
         const ext = extname(e.name).toLowerCase();
+        // At the root, a text would seem to apply to the whole collection.
+        if (!skip && relative && LICENSE_TEXT.test(e.name)) licenses.push(path);
         if (ext === '.svg') {
           if (skip) ignored++;
           else {
@@ -50,7 +57,7 @@ export async function scan(root) {
     }
   }
   await visit('', false);
-  return { svgs, companions, ignored };
+  return { svgs, companions, licenses, ignored };
 }
 
 /** Same name, in the same folder or a neighboring one ("SVG/wolf.svg" and "DXF/wolf.dxf"). */
@@ -110,6 +117,7 @@ const hasChoices = (db, hash) =>
   !!sql(
     db,
     `SELECT 1 FROM drawings WHERE hash = ? AND (favorite = 1 OR note <> '' OR corrections <> '{}'
+       OR EXISTS (SELECT 1 FROM origins o WHERE o.hash = drawings.hash)
        OR EXISTS (SELECT 1 FROM drawing_tags t WHERE t.hash = drawings.hash AND (t.source = 'manual' OR t.state = 'rejected')))`,
   ).get(hash);
 
@@ -125,6 +133,11 @@ function carryChoices(db, from, to) {
     db,
     `INSERT OR REPLACE INTO drawing_tags (hash, tag, source, state, score)
      SELECT ?, tag, source, state, score FROM drawing_tags WHERE hash = ? AND (source = 'manual' OR state = 'rejected')`,
+  ).run(to, from);
+  sql(
+    db,
+    `INSERT INTO origins (hash, author, source, license, commercial, credit)
+     SELECT ?, author, source, license, commercial, credit FROM origins WHERE hash = ?`,
   ).run(to, from);
 }
 
@@ -171,6 +184,15 @@ function automaticTags(db, hash, paths) {
   }
 }
 
+/** Ids stay the same between two indexings: an open page may still use them. */
+function saveLicenseTexts(db, licenses) {
+  const present = new Set(licenses);
+  for (const { path } of db.prepare('SELECT path FROM license_texts').all())
+    if (!present.has(path)) sql(db, 'DELETE FROM license_texts WHERE path = ?').run(path);
+  for (const path of licenses)
+    sql(db, 'INSERT OR IGNORE INTO license_texts (path) VALUES (?)').run(path);
+}
+
 function finalize(db, svgs, companions) {
   const series = findSeries(svgs.map((f) => f.path));
   for (const { path } of svgs)
@@ -205,7 +227,7 @@ function finalize(db, svgs, companions) {
  */
 export async function index(db, { root = SVG_DIR, progress = () => {}, all = false } = {}) {
   if (!root) throw new Error('No folder of drawings is configured (SVG_DIR).');
-  const { svgs, companions, ignored } = await scan(root);
+  const { svgs, companions, licenses, ignored } = await scan(root);
   // Missing folder, disk not mounted…: above all, do not empty the index.
   if (!svgs.length) throw new Error(`No SVG found in ${root}: index left as it was.`);
 
@@ -240,7 +262,7 @@ export async function index(db, { root = SVG_DIR, progress = () => {}, all = fal
 
   const present = new Set(svgs.map((f) => f.path));
   const gone = [...known.keys()].filter((p) => !present.has(p));
-  const sig = signature(companions);
+  const sig = signature(companions, licenses);
   const upToDate = sql(db, "SELECT value FROM meta WHERE key = 'signature'").get()?.value === sig;
   const nothingToDo = upToDate && !todo.length && !gone.length;
   const orphans = nothingToDo
@@ -248,6 +270,7 @@ export async function index(db, { root = SVG_DIR, progress = () => {}, all = fal
     : transaction(db, () => {
         for (const p of gone) sql(db, 'DELETE FROM files WHERE path = ?').run(p);
         finalize(db, svgs, companions);
+        saveLicenseTexts(db, licenses);
         sql(db, "INSERT OR REPLACE INTO meta VALUES ('signature', ?)").run(sig);
         // A drawing that is gone but annotated is kept: it gets its tags back if it returns.
         const list = db

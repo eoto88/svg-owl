@@ -1,0 +1,38 @@
+[
+  { "id": "own", "commercial": "yes", "label": { "en": "My own work", "fr": "Ma création" } },
+  {
+    "id": "public-domain",
+    "commercial": "yes",
+    "label": { "en": "Public domain", "fr": "Domaine public" }
+  },
+  { "id": "cc0", "commercial": "yes", "label": { "en": "CC0", "fr": "CC0" } },
+  { "id": "cc-by", "commercial": "conditions", "label": { "en": "CC BY", "fr": "CC BY" } },
+  { "id": "cc-by-sa", "commercial": "conditions", "label": { "en": "CC BY-SA", "fr": "CC BY-SA" } },
+  { "id": "cc-by-nd", "commercial": "conditions", "label": { "en": "CC BY-ND", "fr": "CC BY-ND" } },
+  { "id": "cc-by-nc", "commercial": "no", "label": { "en": "CC BY-NC", "fr": "CC BY-NC" } },
+  {
+    "id": "cc-by-nc-sa",
+    "commercial": "no",
+    "label": { "en": "CC BY-NC-SA", "fr": "CC BY-NC-SA" }
+  },
+  {
+    "id": "cc-by-nc-nd",
+    "commercial": "no",
+    "label": { "en": "CC BY-NC-ND", "fr": "CC BY-NC-ND" }
+  },
+  {
+    "id": "freepik-free",
+    "commercial": "conditions",
+    "label": { "en": "Freepik, free account", "fr": "Freepik, compte gratuit" }
+  },
+  {
+    "id": "freepik-premium",
+    "commercial": "conditions",
+    "label": { "en": "Freepik, premium account", "fr": "Freepik, compte premium" }
+  },
+  {
+    "id": "personal",
+    "commercial": "no",
+    "label": { "en": "Personal use only", "fr": "Usage personnel seulement" }
+  }
+]

@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
+import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
@@ -9,6 +10,7 @@ import { LibraryService } from './library.service';
 import { DetailsPanel } from './details';
 import { FiltersPanel } from './filters';
 import { Gallery } from './gallery';
+import { OriginDialog } from './origin-dialog';
 
 const DAYS_WITHOUT_BACKUP = 7;
 
@@ -93,9 +95,14 @@ const DAYS_WITHOUT_BACKUP = 7;
             <button mat-button [disabled]="!batchTag().trim()" (click)="batch('remove')">
               {{ t().remove }}
             </button>
+            <button mat-button (click)="editOrigin()">{{ t().origin }}…</button>
+            <button mat-button (click)="lib.selectAll()">{{ t().selectAll }}</button>
             <button mat-button (click)="lib.clearSelection()">{{ t().cancel }}</button>
           } @else {
             <span>{{ summary() }}</span>
+            @if (lib.drawings().length) {
+              <button mat-button (click)="lib.selectAll()">{{ t().selectAll }}</button>
+            }
           }
           <span class="work">{{ work() }}</span>
         </div>
@@ -187,7 +194,8 @@ const DAYS_WITHOUT_BACKUP = 7;
     .count {
       display: flex;
       align-items: center;
-      gap: 8px;
+      flex-wrap: wrap;
+      gap: 4px 8px;
       min-height: 48px;
       padding: 0 16px;
     }
@@ -229,6 +237,7 @@ export class App {
   protected readonly lib = inject(LibraryService);
   protected readonly language = inject(LanguageService);
   protected readonly t = this.language.t;
+  private readonly dialog = inject(MatDialog);
   protected readonly batchTag = signal('');
 
   protected readonly summary = computed(() => {
@@ -265,6 +274,10 @@ export class App {
     }
     return notices;
   });
+
+  protected editOrigin(): void {
+    this.dialog.open(OriginDialog, { width: '480px' });
+  }
 
   protected batch(action: 'add' | 'remove'): void {
     const tag = this.batchTag().trim();

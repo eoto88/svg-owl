@@ -9,7 +9,9 @@ import {
   Drawing,
   Facets,
   Filters,
+  License,
   NO_FILTERS,
+  Origin,
   Results,
   Status,
   VocabularyEntry,
@@ -27,7 +29,8 @@ export class LibraryService {
   readonly drawings = signal<Drawing[]>([]);
   readonly loading = signal(true);
   readonly searchingPictures = signal(false);
-  readonly facets = signal<Facets>({ tags: [], folders: [] });
+  readonly facets = signal<Facets>({ tags: [], folders: [], licenses: [] });
+  readonly licenses = signal<License[]>([]);
   readonly status = signal<Status | null>(null);
   readonly details = signal<Details | null>(null);
   readonly selection = signal<ReadonlySet<string>>(new Set());
@@ -53,6 +56,7 @@ export class LibraryService {
       this.timer = setTimeout(() => void this.search(), delay);
     });
     void this.loadVocabulary();
+    void this.loadLicenses();
     void this.loadFacets();
     void this.followStatus();
   }
@@ -67,6 +71,24 @@ export class LibraryService {
     const q = fold(typed.trim());
     const names = Object.values(this.vocabulary().get(tag) ?? { own: tag });
     return names.some((name) => fold(name).includes(q));
+  }
+
+  /** Name of a known license in the current language; any other text stays as it is. */
+  licenseLabel(license: string): string {
+    return this.licenses().find((l) => l.id === license)?.label[this.language.current()] ?? license;
+  }
+
+  licenseId(typed: string): string {
+    const text = typed.trim();
+    const known = this.licenses().find((l) =>
+      Object.values(l.label).some((name) => fold(name) === fold(text)),
+    );
+    return known?.id ?? text;
+  }
+
+  /** What a known license allows; empty for any other text. */
+  usualRights(license: string): Origin['commercial'] {
+    return this.licenses().find((l) => l.id === license)?.commercial ?? '';
   }
 
   change(change: Partial<Filters>): void {
@@ -85,6 +107,8 @@ export class LibraryService {
     if (f.colors) p.set('colors', f.colors);
     if (f.complexity) p.set('complexity', f.complexity);
     if (f.folder) p.set('folder', f.folder);
+    if (f.license) p.set('license', f.license);
+    if (f.commercial) p.set('commercial', f.commercial);
     for (const t of f.tags) p.append('tag', t);
     if (f.group) p.set('group', '1');
     if (ai) p.set('ai', '1');
@@ -123,6 +147,10 @@ export class LibraryService {
     this.vocabulary.set(new Map(list.map(({ tag, label }) => [tag, label])));
   }
 
+  private async loadLicenses(): Promise<void> {
+    this.licenses.set(await this.call(this.http.get<License[]>('/api/licenses')));
+  }
+
   async loadFacets(): Promise<void> {
     this.facets.set(await this.call(this.http.get<Facets>('/api/facets')));
   }
@@ -143,12 +171,21 @@ export class LibraryService {
     this.drawings.update((l) =>
       l.map((d) => (d.hash === hash ? { ...d, favorite: details.favorite } : d)),
     );
-    if (change.tags) void this.loadFacets();
+    if (change.tags || change.origin) void this.loadFacets();
   }
 
   async open(hash: string, file: number, program: 'inkscape' | 'folder'): Promise<void> {
     await this.call(this.http.post(`/api/drawings/${hash}/open`, { file, program }));
     if (program === 'inkscape') this.message(this.language.t().openingInkscape);
+  }
+
+  async openLicenseText(id: number): Promise<void> {
+    await this.call(this.http.post(`/api/license-texts/${id}/open`, {}));
+  }
+
+  /** The selection becomes the drawings on display. */
+  selectAll(): void {
+    this.selection.set(new Set(this.drawings().map((d) => d.hash)));
   }
 
   toggleSelection(hash: string): void {
@@ -168,6 +205,19 @@ export class LibraryService {
     await this.call(this.http.post('/api/tags/batch', { hashes, [action]: [tag] }));
     const t = this.language.t();
     this.message((action === 'add' ? t.tagAdded : t.tagRemoved)(tag, hashes.length));
+    this.afterBatch();
+  }
+
+  async batchOrigin(origin: Partial<Origin>, replace: boolean): Promise<void> {
+    const hashes = [...this.selection()];
+    await this.call(this.http.post('/api/origins/batch', { hashes, origin, replace }));
+    this.message(this.language.t().originSaved(hashes.length));
+    this.afterBatch();
+  }
+
+  private afterBatch(): void {
+    const open = this.details()?.hash;
+    if (open) void this.openDetails(open);
     this.clearSelection();
     void this.loadFacets();
     void this.search();

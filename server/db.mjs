@@ -46,6 +46,16 @@ export function openDatabase(file = DB_FILE) {
       PRIMARY KEY (hash, tag)
     );
     CREATE INDEX IF NOT EXISTS drawing_tags_tag ON drawing_tags(tag, state);
+    -- Entered by the user. An empty text means unknown.
+    CREATE TABLE IF NOT EXISTS origins (
+      hash TEXT PRIMARY KEY REFERENCES drawings(hash) ON DELETE CASCADE,
+      author TEXT NOT NULL DEFAULT '',
+      source TEXT NOT NULL DEFAULT '',     -- web address, or any text
+      license TEXT NOT NULL DEFAULT '',    -- id from licenses.json, or any text
+      commercial TEXT NOT NULL DEFAULT '' CHECK (commercial IN ('', 'yes', 'conditions', 'no')),
+      credit TEXT NOT NULL DEFAULT ''      -- exact words that the author asks for
+    );
+    CREATE TABLE IF NOT EXISTS license_texts (id INTEGER PRIMARY KEY, path TEXT NOT NULL UNIQUE);
     CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT);
     CREATE VIRTUAL TABLE IF NOT EXISTS search USING fts5(
       hash UNINDEXED, tags, custom, names, note, tokenize = 'unicode61 remove_diacritics 2'

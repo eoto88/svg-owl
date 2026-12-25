@@ -15,7 +15,7 @@ npm run format                                       # checks the formatting
 - Never write to the folder of drawings.
 - The server only listens on `127.0.0.1` and checks `Host` and `Origin`. The client sends identifiers, never paths.
 - Never send a raw SVG to the interface: downloaded files may contain scripts. Only send PNG thumbnails.
-- Indexing never overwrites a `manual` tag, a `rejected` tag or a correction.
+- Indexing never overwrites a `manual` tag, a `rejected` tag, a correction or an origin.
 - Do not add drawings to the repository unless you made them and accept the MIT license.
 
 ## Add a tag
@@ -38,6 +38,10 @@ Add an entry to `server/vocabulary.json`:
 - `abstract`: `true` for what cannot be recognized in a picture ("Sports", "Retro"), so that it is not suggested.
 
 `glossary` holds words that are translated in searches without being tags, such as black/noir. The tests check that every entry gives the same results in both languages.
+
+## Add a license
+
+Add an entry to `server/licenses.json`. `commercial` is what the license usually allows: `yes`, `conditions` or `no`. Check it in the official text, and use `conditions` when in doubt. The `id` is stored in people's databases: do not change it later.
 
 ## Add a language to the interface
 

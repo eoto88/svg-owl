@@ -12,6 +12,7 @@ const FLAGS = {
   bitmap: "json_extract(d.features, '$.bitmap') = 1",
   duplicates: '(SELECT count(*) FROM files x WHERE x.hash = d.hash) > 1',
   error: 'f.error IS NOT NULL',
+  no_origin: 'o.hash IS NULL',
   untagged:
     "NOT EXISTS (SELECT 1 FROM drawing_tags t WHERE t.hash = d.hash AND t.state = 'accepted')",
   suggestions:
@@ -22,6 +23,7 @@ const COLORS = {
   few: 'd.colors BETWEEN 2 AND 4',
   many: 'd.colors >= 5',
 };
+const COMMERCIAL = new Set(['yes', 'conditions', 'no', 'unknown']);
 const PICTURE_GAP = 0.05; // further than this from the best score, the link becomes doubtful
 const MAX_PICTURES = 120;
 
@@ -69,6 +71,14 @@ export async function search(db, clip, p) {
     where.push('d.complexity = ?');
     values.push(p.get('complexity'));
   }
+  if (p.get('license')) {
+    where.push('o.license = ?');
+    values.push(p.get('license'));
+  }
+  if (COMMERCIAL.has(p.get('commercial'))) {
+    where.push("coalesce(o.commercial, '') = ?");
+    values.push(p.get('commercial') === 'unknown' ? '' : p.get('commercial'));
+  }
   for (const tag of p.getAll('tag')) {
     where.push(
       "EXISTS (SELECT 1 FROM drawing_tags t WHERE t.hash = d.hash AND t.tag = ? AND t.state = 'accepted')",
@@ -86,7 +96,7 @@ export async function search(db, clip, p) {
     .prepare(
       `SELECT d.hash, min(f.path) AS path, json_extract(d.features, '$.background') AS background,
               d.favorite, f.series, d.error IS NOT NULL AS error
-       FROM files f JOIN drawings d ON d.hash = f.hash
+       FROM files f JOIN drawings d ON d.hash = f.hash LEFT JOIN origins o ON o.hash = d.hash
        ${where.length ? `WHERE ${where.join(' AND ')}` : ''}
        GROUP BY d.hash ORDER BY path COLLATE NOCASE`,
     )

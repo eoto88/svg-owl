@@ -9,7 +9,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { LanguageService } from './i18n/language.service';
 import { LibraryService } from './library.service';
-import { FEATURES, Flag, OTHER_FLAGS } from './models';
+import { COMMERCIAL, FEATURES, Flag, OTHER_FLAGS } from './models';
 
 const SHORT_LIST = 24;
 
@@ -76,6 +76,26 @@ const SHORT_LIST = 24;
           <mat-option value="">{{ t().allFolders }}</mat-option>
           @for (d of lib.facets().folders; track d.folder) {
             <mat-option [value]="d.folder">{{ d.folder }} ({{ d.n }})</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field subscriptSizing="dynamic">
+        <mat-label>{{ t().license }}</mat-label>
+        <mat-select [ngModel]="f().license" (ngModelChange)="lib.change({ license: $event })">
+          <mat-option value="">{{ t().all }}</mat-option>
+          @for (l of licenses(); track l.license) {
+            <mat-option [value]="l.license"
+              >{{ lib.licenseLabel(l.license) }} ({{ l.n }})</mat-option
+            >
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field subscriptSizing="dynamic">
+        <mat-label>{{ t().commercial }}</mat-label>
+        <mat-select [ngModel]="f().commercial" (ngModelChange)="lib.change({ commercial: $event })">
+          <mat-option value="">{{ t().allChoices }}</mat-option>
+          @for (c of commercial; track c) {
+            <mat-option [value]="c">{{ t().commercialChoices[c] }}</mat-option>
           }
         </mat-select>
       </mat-form-field>
@@ -150,6 +170,15 @@ export class FiltersPanel {
   protected readonly f = this.lib.filters;
   protected readonly features = FEATURES;
   protected readonly others = OTHER_FLAGS;
+  protected readonly commercial = [...COMMERCIAL, 'unknown'] as const;
+  /** The chosen license stays in the list, even when no drawing has it any more. */
+  protected readonly licenses = computed(() => {
+    const list = this.lib.facets().licenses;
+    const { license } = this.f();
+    return !license || list.some((l) => l.license === license)
+      ? list
+      : [...list, { license, n: 0 }];
+  });
   protected readonly typed = signal('');
   protected readonly showAll = signal(false);
 

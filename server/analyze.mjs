@@ -2,6 +2,34 @@
 
 const count = (text, re) => (text.match(re) ?? []).length;
 
+const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
+const CC_LICENSE =
+  /creativecommons\.org\/(?:licenses\/(by(?:-nc)?(?:-nd|-sa)?|publicdomain)|publicdomain\/(zero|mark))\b/i;
+
+/** Author, source and license written in the metadata of the file, if any. */
+export function readOrigin(source) {
+  const text = (tag) =>
+    (source.match(new RegExp(`<${tag}(?:\\s[^>]*)?(?<!/)>([\\s\\S]*?)</${tag}>`))?.[1] ?? '')
+      .replace(/<[^>]*>/g, ' ')
+      .replace(/&(amp|lt|gt|quot|apos);/g, (_, name) => ENTITIES[name])
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 200);
+  const url = source.match(/<cc:license\b[^>]*\brdf:resource\s*=\s*["']([^"']+)["']/)?.[1] ?? '';
+  const cc = url.match(CC_LICENSE);
+  let license = url.slice(0, 200);
+  if (cc?.[2]) license = cc[2].toLowerCase() === 'zero' ? 'cc0' : 'public-domain';
+  else if (cc)
+    license =
+      cc[1].toLowerCase() === 'publicdomain' ? 'public-domain' : `cc-${cc[1].toLowerCase()}`;
+  const origin = {
+    author: text('dc:creator') || text('dc:rights'),
+    source: text('dc:source'),
+    license,
+  };
+  return Object.values(origin).some(Boolean) ? origin : undefined;
+}
+
 export function analyzeSvg(source) {
   const layers =
     count(source, /inkscape:groupmode\s*=\s*["']layer["']/g) ||
@@ -20,6 +48,7 @@ export function analyzeSvg(source) {
     layers,
     text: /<text\b/.test(source),
     bitmap: /<image\b/.test(source),
+    origin: readOrigin(source),
     stroke: /\bstroke\s*[:=]\s*["']?\s*(?!none|["'])[#a-z]/i.test(source),
   };
 }

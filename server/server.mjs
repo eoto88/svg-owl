@@ -16,6 +16,7 @@ import {
   transaction,
   updateSearch,
 } from './db.mjs';
+import { LICENSES, changeOrigin, cleanOrigin, licenseTexts, originOf } from './origins.mjs';
 import { search } from './search.mjs';
 import { TAGS } from './words.mjs';
 
@@ -69,9 +70,20 @@ async function reveal(path) {
   if (code !== 0) await launch('xdg-open', [dirname(path)]);
 }
 
-const PROGRAMS = { inkscape: (path) => launch('inkscape', [path]), folder: reveal };
+const PROGRAMS = {
+  inkscape: (path) => launch('inkscape', [path]),
+  folder: reveal,
+};
+const openDocument = (path) => launch('xdg-open', [path]);
 
-export function createServer({ db, clip, root = SVG_DIR, port = PORT, programs = PROGRAMS }) {
+export function createServer({
+  db,
+  clip,
+  root = SVG_DIR,
+  port = PORT,
+  programs = PROGRAMS,
+  document = openDocument,
+}) {
   const index = { running: false, done: 0, total: 0, summary: null, failed: false };
   const hosts = new Set([`127.0.0.1:${port}`, `localhost:${port}`]);
   const origins = new Set([...hosts, 'localhost:4200', '127.0.0.1:4200'].map((h) => `http://${h}`));
@@ -127,6 +139,12 @@ export function createServer({ db, clip, root = SVG_DIR, port = PORT, programs =
     return [...new Set(v.map((t) => String(t).trim().slice(0, 60)).filter(Boolean))];
   }
 
+  function readOrigin(v) {
+    const origin = cleanOrigin(v);
+    if (!origin) throw new HttpError(400, 'invalid_request', 'Invalid origin.');
+    return origin;
+  }
+
   function checkDrawing(hash) {
     if (!HASH.test(hash ?? '') || !sql(db, 'SELECT 1 FROM drawings WHERE hash = ?').get(hash))
       throw new HttpError(404, 'drawing_not_found', 'Drawing not found.');
@@ -150,6 +168,11 @@ export function createServer({ db, clip, root = SVG_DIR, port = PORT, programs =
       error: d.error,
       favorite: !!d.favorite,
       note: d.note,
+      origin: originOf(db, hash),
+      licenseTexts: licenseTexts(
+        db,
+        files.map((f) => f.path),
+      ),
       tags: sql(
         db,
         "SELECT tag, source, state, score FROM drawing_tags WHERE hash = ? AND state <> 'rejected' ORDER BY state, tag",
@@ -172,6 +195,7 @@ export function createServer({ db, clip, root = SVG_DIR, port = PORT, programs =
   function change(hash, body) {
     checkDrawing(hash);
     const tags = { add: tagList(body.tags?.add), remove: tagList(body.tags?.remove) };
+    const origin = body.origin === undefined ? null : readOrigin(body.origin);
     transaction(db, () => {
       if (body.favorite !== undefined)
         sql(db, 'UPDATE drawings SET favorite = ? WHERE hash = ?').run(
@@ -194,6 +218,7 @@ export function createServer({ db, clip, root = SVG_DIR, port = PORT, programs =
         sql(db, 'UPDATE drawings SET corrections = ? WHERE hash = ?').run(JSON.stringify(c), hash);
         applyCorrections(db, hash);
       }
+      if (origin) changeOrigin(db, hash, origin);
       changeTags(db, hash, tags);
       updateSearch(db, hash);
     });
@@ -216,6 +241,13 @@ export function createServer({ db, clip, root = SVG_DIR, port = PORT, programs =
     return list;
   }
 
+  async function existing(relative) {
+    const path = join(root, relative);
+    if (!(await stat(path).catch(() => null)))
+      throw new HttpError(404, 'file_gone', 'The file no longer exists: refresh the index.');
+    return path;
+  }
+
   async function openFile(hash, { program, file }) {
     checkDrawing(hash);
     // The client gives a number, never a path.
@@ -226,23 +258,45 @@ export function createServer({ db, clip, root = SVG_DIR, port = PORT, programs =
     if (!f || !root) throw new HttpError(404, 'file_gone', 'File not found.');
     if (!Object.hasOwn(programs, String(program)))
       throw new HttpError(400, 'invalid_request', 'Unknown program.');
-    const path = join(root, f.path);
-    if (!(await stat(path).catch(() => null)))
-      throw new HttpError(404, 'file_gone', 'The file no longer exists: refresh the index.');
-    await programs[program](path);
+    await programs[program](await existing(f.path));
     return { ok: true };
   }
 
-  function batchTags(body) {
-    if (!Array.isArray(body.hashes) || body.hashes.length > 6000)
+  async function openLicenseText(id) {
+    const t = sql(db, 'SELECT path FROM license_texts WHERE id = ?').get(Number(id) || 0);
+    if (!t || !root) throw new HttpError(404, 'file_gone', 'File not found.');
+    await document(await existing(t.path));
+    return { ok: true };
+  }
+
+  function drawingList(hashes) {
+    if (!Array.isArray(hashes) || hashes.length > 14000)
       throw new HttpError(400, 'invalid_request', 'List of drawings expected.');
+    hashes.forEach(checkDrawing);
+    return hashes;
+  }
+
+  function batchOrigins(body) {
+    const hashes = drawingList(body.hashes);
+    const origin = readOrigin(body.origin);
+    const fill = body.replace !== true;
+    transaction(db, () => hashes.forEach((h) => changeOrigin(db, h, origin, { fill })));
+    return { changed: hashes.length };
+  }
+
+  function batchTags(body) {
+    const hashes = drawingList(body.hashes);
     const choice = { add: tagList(body.add), remove: tagList(body.remove) };
-    body.hashes.forEach(checkDrawing);
-    transaction(db, () => body.hashes.forEach((h) => changeTags(db, h, choice)));
-    return { changed: body.hashes.length };
+    transaction(db, () => hashes.forEach((h) => changeTags(db, h, choice)));
+    return { changed: hashes.length };
   }
 
   const facets = () => ({
+    licenses: sql(
+      db,
+      `SELECT license, count(*) AS n FROM origins o WHERE license <> ''
+       AND EXISTS (SELECT 1 FROM files f WHERE f.hash = o.hash) GROUP BY license ORDER BY n DESC`,
+    ).all(),
     tags: sql(
       db,
       `SELECT tag, count(*) AS n FROM drawing_tags t WHERE state = 'accepted'
@@ -271,6 +325,13 @@ export function createServer({ db, clip, root = SVG_DIR, port = PORT, programs =
       case 'POST tags/:id':
         if (id !== 'batch') break;
         return send(res, 200, batchTags(await readBody(req)));
+      case 'POST origins/:id':
+        if (id !== 'batch') break;
+        return send(res, 200, batchOrigins(await readBody(req)));
+      case 'GET licenses':
+        return send(res, 200, LICENSES);
+      case 'POST license-texts/:id/open':
+        return send(res, 200, await openLicenseText(id));
       case 'GET facets':
         return send(res, 200, facets());
       case 'GET vocabulary':

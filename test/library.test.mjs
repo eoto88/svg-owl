@@ -81,7 +81,10 @@ before(async () => {
   db = openDatabase();
   await index(db);
   const programs = { inkscape: async (p) => opened.push(p) };
-  ({ server } = createServer({ db, clip: noClip, root, port, programs }));
+  ({ server } = createServer({
+    ...{ db, clip: noClip, root, port, programs },
+    document: async (p) => opened.push(p),
+  }));
   await new Promise((ok) => server.listen(port, '127.0.0.1', ok));
 });
 
@@ -251,4 +254,91 @@ test('security: host, origin, type and paths', async () => {
   assert.equal(await open({ program: 'constructor', file: id }), 400);
   assert.equal(await open({ program: 'inkscape', file: id }), 200);
   assert.deepEqual(opened, [join(root, 'Trees/forêt.svg')]);
+});
+
+const NO_ORIGIN = { author: '', source: '', license: '', commercial: '', credit: '' };
+const details = async (hash) => JSON.parse((await call('GET', `/api/drawings/${hash}`)).text);
+const setOrigin = (hash, origin) => call('PATCH', `/api/drawings/${hash}`, { body: { origin } });
+
+test('origin: hints found in the files are shown, never saved by themselves', async () => {
+  await write(
+    'pack/tux.svg',
+    svg(`<metadata><cc:license rdf:resource="http://creativecommons.org/licenses/by-nc-sa/3.0/"/>
+      <dc:rights/><dc:creator><cc:Agent><dc:title>Ann &amp; Bob</dc:title></cc:Agent></dc:creator>
+      </metadata><circle r="31"/>`),
+  );
+  await write('pack/License free.txt', 'Free');
+  await write('pack/License plate.txt', 'a drawing, not a license');
+  await write('README.txt', 'at the root');
+  await index(db);
+  const d = await details(drawing('pack/tux.svg').hash);
+  assert.deepEqual(d.features.origin, { author: 'Ann & Bob', source: '', license: 'cc-by-nc-sa' });
+  assert.deepEqual(d.origin, NO_ORIGIN);
+  assert.deepEqual(
+    d.licenseTexts.map((t) => t.path),
+    ['pack/License free.txt'],
+  );
+  assert.deepEqual((await details(drawing('white.svg').hash)).licenseTexts, []);
+  const [{ id }] = d.licenseTexts;
+  assert.equal((await call('POST', `/api/license-texts/${id}/open`, { body: {} })).status, 200);
+  assert.equal(opened.at(-1), join(root, 'pack/License free.txt'));
+  assert.equal((await call('POST', '/api/license-texts/999/open', { body: {} })).status, 404);
+});
+
+test('origin: saved, filtered, and kept when the file changes, moves or comes back', async () => {
+  const { hash } = drawing('pack/tux.svg');
+  const origin = { ...NO_ORIGIN, author: 'Ann', license: 'Ma création', commercial: 'yes' };
+  assert.equal((await setOrigin(hash, origin)).status, 200);
+  assert.equal((await details(hash)).origin.license, 'own', 'a label in either language is its id');
+  assert.deepEqual(await results('license=own'), ['tux']);
+  assert.deepEqual(await results('commercial=yes'), ['tux']);
+  assert.ok(!(await results('commercial=unknown')).includes('tux'));
+  assert.ok(!(await results('f=no_origin')).includes('tux'));
+
+  await rename(join(root, 'pack/tux.svg'), join(root, 'pack/moved.svg'));
+  await index(db, { all: true });
+  assert.equal((await details(hash)).origin.author, 'Ann');
+  await write('pack/moved.svg', svg('<circle r="32"/><path d="M0 0h9v9z"/>'));
+  await index(db);
+  const changed = drawing('pack/moved.svg').hash;
+  assert.notEqual(changed, hash);
+  assert.equal((await details(changed)).origin.author, 'Ann');
+  await rename(join(root, 'pack/moved.svg'), join(base, 'away.svg'));
+  await index(db);
+  await rename(join(base, 'away.svg'), join(root, 'pack/moved.svg'));
+  await index(db);
+  assert.equal((await details(changed)).origin.author, 'Ann');
+
+  assert.equal((await setOrigin(hash, { commercial: 'maybe' })).status, 400);
+  assert.equal((await setOrigin(hash, { author: 3 })).status, 400);
+  await setOrigin(changed, NO_ORIGIN);
+  assert.ok((await results('f=no_origin')).includes('moved'), 'an emptied origin is no origin');
+});
+
+test('origin: a batch fills what is missing without mixing two licenses', async () => {
+  const [a, b, c] = ['kitty/cat 1.svg', 'kitty/chat noir.svg', 'kitty/black cat.svg'].map(
+    (p) => drawing(p).hash,
+  );
+  await setOrigin(a, { license: 'Shop terms', author: 'Zoe' });
+  await setOrigin(b, { source: 'https://example.com/b' });
+  const batch = (body) =>
+    call('POST', '/api/origins/batch', { body: { hashes: [a, b, c], ...body } });
+  const origin = { source: 'Etsy', author: 'Max', license: 'cc-by', commercial: 'conditions' };
+  await batch({ origin: { ...origin, credit: 'By Max' } });
+  assert.deepEqual((await details(a)).origin, {
+    ...NO_ORIGIN,
+    ...{ license: 'Shop terms', author: 'Zoe', source: 'Etsy' },
+  });
+  assert.deepEqual((await details(b)).origin, {
+    ...{ ...origin, credit: 'By Max' },
+    source: 'https://example.com/b',
+  });
+  await batch({ origin: { author: 'Eve' }, replace: true });
+  assert.equal((await details(a)).origin.author, 'Eve');
+  assert.equal((await details(c)).origin.source, 'Etsy', 'other fields are left alone');
+});
+
+test('origin: applies to every layer of a series', async () => {
+  await setOrigin(drawing('Sun/Sun_Layer2.svg').hash, { author: 'Sol' });
+  assert.equal((await details(drawing('Sun/Sun_Layer1.svg').hash)).origin.author, 'Sol');
 });
