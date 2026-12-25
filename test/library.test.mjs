@@ -263,7 +263,8 @@ const setOrigin = (hash, origin) => call('PATCH', `/api/drawings/${hash}`, { bod
 test('origin: hints found in the files are shown, never saved by themselves', async () => {
   await write(
     'pack/tux.svg',
-    svg(`<metadata><cc:license rdf:resource="http://creativecommons.org/licenses/by-nc-sa/3.0/"/>
+    svg(`<metadata xmlns:cc="http://creativecommons.org/ns#" xmlns:dc="http://purl.org/dc/elements/1.1/"
+      xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><cc:license rdf:resource="http://creativecommons.org/licenses/by-nc-sa/3.0/"/>
       <dc:rights/><dc:creator><cc:Agent><dc:title>Ann &amp; Bob</dc:title></cc:Agent></dc:creator>
       </metadata><circle r="31"/>`),
   );
