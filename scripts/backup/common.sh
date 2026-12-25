@@ -1,5 +1,5 @@
-# shellcheck shell=bash
-# Settings shared by the backup scripts.
+# shellcheck shell=bash disable=SC2034
+# Settings shared by the backup scripts, which use the variables below.
 PROJECT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 # Outside the project, readable by you only:
