@@ -1,0 +1,971 @@
+{
+  "ignored": ["svg files", "open source"],
+  "tags": [
+    {
+      "id": "christmas",
+      "parent": null,
+      "label": { "en": "Christmas", "fr": "Noël" },
+      "words": { "en": ["christmas", "xmas"], "fr": ["noel"] }
+    },
+    {
+      "id": "christmas-tree",
+      "parent": "christmas",
+      "label": { "en": "Christmas tree", "fr": "Sapin de Noël" },
+      "words": { "en": ["christmas tree"], "fr": ["sapin de noel", "sapin"] }
+    },
+    {
+      "id": "snowman",
+      "parent": "christmas",
+      "label": { "en": "Snowman", "fr": "Bonhomme de neige" },
+      "words": { "en": ["snowman", "snowmen"], "fr": ["bonhomme de neige"] }
+    },
+    {
+      "id": "santa-claus",
+      "parent": "christmas",
+      "label": { "en": "Santa Claus", "fr": "Père Noël" },
+      "words": { "en": ["santa claus", "santa"], "fr": ["pere noel"] }
+    },
+    {
+      "id": "christmas-ornament",
+      "parent": "christmas",
+      "label": { "en": "Christmas ornament", "fr": "Ornement de Noël" },
+      "words": {
+        "en": ["christmas ornament", "ornament", "christmas ball"],
+        "fr": ["ornement de noel", "ornement", "boule de noel"]
+      }
+    },
+    {
+      "id": "christmas-stocking",
+      "parent": "christmas",
+      "label": { "en": "Christmas stocking", "fr": "Bas de Noël" },
+      "words": {
+        "en": ["christmas stocking", "christmas sock", "sock"],
+        "fr": ["bas de noel", "chaussette"]
+      }
+    },
+    {
+      "id": "gingerbread",
+      "parent": "christmas",
+      "label": { "en": "Gingerbread", "fr": "Pain d'épices" },
+      "words": { "en": ["gingerbread"], "fr": ["pain d epices"] }
+    },
+    {
+      "id": "nutcracker",
+      "parent": "christmas",
+      "label": { "en": "Nutcracker", "fr": "Casse-noisette" },
+      "words": { "en": ["nutcracker"], "fr": ["casse noisette"] }
+    },
+    {
+      "id": "grinch",
+      "parent": "christmas",
+      "label": { "en": "Grinch", "fr": "Grinch" },
+      "words": { "en": ["grinch"], "fr": ["grinch"] }
+    },
+    {
+      "id": "snowflake",
+      "parent": "winter",
+      "label": { "en": "Snowflake", "fr": "Flocon de neige" },
+      "words": { "en": ["snowflake"], "fr": ["flocon de neige", "flocon"] }
+    },
+    {
+      "id": "reindeer",
+      "parent": "christmas",
+      "label": { "en": "Reindeer", "fr": "Renne" },
+      "words": { "en": ["reindeer"], "fr": ["renne"] }
+    },
+    {
+      "id": "halloween",
+      "parent": null,
+      "label": { "en": "Halloween", "fr": "Halloween" },
+      "words": { "en": ["halloween"], "fr": ["halloween"] }
+    },
+    {
+      "id": "pumpkin",
+      "parent": "halloween",
+      "label": { "en": "Pumpkin", "fr": "Citrouille" },
+      "words": { "en": ["pumpkin", "jack o lantern"], "fr": ["citrouille"] }
+    },
+    {
+      "id": "ghost",
+      "parent": "halloween",
+      "label": { "en": "Ghost", "fr": "Fantôme" },
+      "words": { "en": ["ghost"], "fr": ["fantome"] }
+    },
+    {
+      "id": "witch",
+      "parent": "halloween",
+      "label": { "en": "Witch", "fr": "Sorcière" },
+      "words": { "en": ["witch"], "fr": ["sorciere"] }
+    },
+    {
+      "id": "bat",
+      "parent": "halloween",
+      "label": { "en": "Bat", "fr": "Chauve-souris" },
+      "words": { "en": ["bat"], "fr": ["chauve souris"] }
+    },
+    {
+      "id": "skull",
+      "parent": "halloween",
+      "label": { "en": "Skull", "fr": "Crâne" },
+      "words": { "en": ["skull"], "fr": ["crane", "tete de mort"] }
+    },
+    {
+      "id": "spider",
+      "parent": "halloween",
+      "label": { "en": "Spider", "fr": "Araignée" },
+      "words": { "en": ["spider"], "fr": ["araignee"] }
+    },
+    {
+      "id": "horror",
+      "parent": "movies-and-series",
+      "label": { "en": "Horror", "fr": "Horreur" },
+      "words": { "en": ["horror"], "fr": ["horreur"] },
+      "abstract": true
+    },
+    {
+      "id": "movies-and-series",
+      "parent": null,
+      "label": { "en": "Movies and series", "fr": "Films et séries" },
+      "words": { "en": ["movies and series", "movie"], "fr": ["films et series", "film"] },
+      "abstract": true
+    },
+    {
+      "id": "the-nightmare-before-christmas",
+      "parent": "movies-and-series",
+      "label": { "en": "The Nightmare Before Christmas", "fr": "L'Étrange Noël de M. Jack" },
+      "words": {
+        "en": [
+          "the nightmare before christmas",
+          "nightmare before christmas",
+          "night before christmas"
+        ],
+        "fr": ["l etrange noel de m jack", "etrange noel de monsieur jack"]
+      },
+      "hints": ["jack skellington"]
+    },
+    {
+      "id": "harry-potter",
+      "parent": "movies-and-series",
+      "label": { "en": "Harry Potter", "fr": "Harry Potter" },
+      "words": { "en": ["harry potter"], "fr": ["harry potter"] },
+      "hints": ["hogwarts", "gryffindor", "slytherin", "hufflepuff", "ravenclaw", "poudlard"]
+    },
+    {
+      "id": "star-wars",
+      "parent": "movies-and-series",
+      "label": { "en": "Star Wars", "fr": "Star Wars" },
+      "words": { "en": ["star wars"], "fr": ["star wars"] },
+      "hints": ["darth vader", "yoda"]
+    },
+    {
+      "id": "video-games",
+      "parent": null,
+      "label": { "en": "Video games", "fr": "Jeux vidéo" },
+      "words": { "en": ["video game"], "fr": ["jeux video", "jeu video"] },
+      "abstract": true
+    },
+    {
+      "id": "pokemon",
+      "parent": "video-games",
+      "label": { "en": "Pokémon", "fr": "Pokémon" },
+      "words": { "en": ["pokemon"], "fr": ["pokemon"] },
+      "hints": ["pikachu"]
+    },
+    {
+      "id": "super-mario",
+      "parent": "video-games",
+      "label": { "en": "Super Mario", "fr": "Super Mario" },
+      "words": { "en": ["super mario", "mario"], "fr": ["super mario", "mario"] },
+      "hints": ["luigi", "yoshi"]
+    },
+    {
+      "id": "zelda",
+      "parent": "video-games",
+      "label": { "en": "Zelda", "fr": "Zelda" },
+      "words": { "en": ["zelda"], "fr": ["zelda"] },
+      "hints": ["hylian", "triforce"]
+    },
+    {
+      "id": "animals",
+      "parent": null,
+      "label": { "en": "Animals", "fr": "Animaux" },
+      "words": { "en": ["animal"], "fr": ["animaux", "animal"] },
+      "abstract": true
+    },
+    {
+      "id": "dog",
+      "parent": "animals",
+      "label": { "en": "Dog", "fr": "Chien" },
+      "words": { "en": ["dog"], "fr": ["chien"] },
+      "hints": ["puppy", "terrier", "bulldog", "labrador", "sheepdog", "sheltie", "shetland"]
+    },
+    {
+      "id": "cat",
+      "parent": "animals",
+      "label": { "en": "Cat", "fr": "Chat" },
+      "words": { "en": ["cat"], "fr": ["chat"] },
+      "hints": ["kitten"]
+    },
+    {
+      "id": "bird",
+      "parent": "animals",
+      "label": { "en": "Bird", "fr": "Oiseau" },
+      "words": { "en": ["bird"], "fr": ["oiseau"] },
+      "hints": ["toucan", "pelican"]
+    },
+    {
+      "id": "owl",
+      "parent": "bird",
+      "label": { "en": "Owl", "fr": "Hibou" },
+      "words": { "en": ["owl"], "fr": ["hibou", "chouette"] }
+    },
+    {
+      "id": "fox",
+      "parent": "animals",
+      "label": { "en": "Fox", "fr": "Renard" },
+      "words": { "en": ["fox"], "fr": ["renard"] }
+    },
+    {
+      "id": "wolf",
+      "parent": "animals",
+      "label": { "en": "Wolf", "fr": "Loup" },
+      "words": { "en": ["wolf", "wolves"], "fr": ["loup"] }
+    },
+    {
+      "id": "bear",
+      "parent": "animals",
+      "label": { "en": "Bear", "fr": "Ours" },
+      "words": { "en": ["bear"], "fr": ["ours"] }
+    },
+    {
+      "id": "deer",
+      "parent": "animals",
+      "label": { "en": "Deer", "fr": "Cerf" },
+      "words": { "en": ["deer", "stag"], "fr": ["cerf", "chevreuil"] }
+    },
+    {
+      "id": "horse",
+      "parent": "animals",
+      "label": { "en": "Horse", "fr": "Cheval" },
+      "words": { "en": ["horse"], "fr": ["cheval", "chevaux"] }
+    },
+    {
+      "id": "elephant",
+      "parent": "animals",
+      "label": { "en": "Elephant", "fr": "Éléphant" },
+      "words": { "en": ["elephant"], "fr": ["elephant"] }
+    },
+    {
+      "id": "lion",
+      "parent": "animals",
+      "label": { "en": "Lion", "fr": "Lion" },
+      "words": { "en": ["lion"], "fr": ["lion"] }
+    },
+    {
+      "id": "sloth",
+      "parent": "animals",
+      "label": { "en": "Sloth", "fr": "Paresseux" },
+      "words": { "en": ["sloth"], "fr": ["paresseux"] }
+    },
+    {
+      "id": "monkey",
+      "parent": "animals",
+      "label": { "en": "Monkey", "fr": "Singe" },
+      "words": { "en": ["monkey"], "fr": ["singe"] },
+      "hints": ["mandrill"]
+    },
+    {
+      "id": "frog",
+      "parent": "animals",
+      "label": { "en": "Frog", "fr": "Grenouille" },
+      "words": { "en": ["frog"], "fr": ["grenouille"] }
+    },
+    {
+      "id": "snake",
+      "parent": "animals",
+      "label": { "en": "Snake", "fr": "Serpent" },
+      "words": { "en": ["snake"], "fr": ["serpent"] }
+    },
+    {
+      "id": "butterfly",
+      "parent": "animals",
+      "label": { "en": "Butterfly", "fr": "Papillon" },
+      "words": { "en": ["butterfly", "butterflies"], "fr": ["papillon"] }
+    },
+    {
+      "id": "bee",
+      "parent": "animals",
+      "label": { "en": "Bee", "fr": "Abeille" },
+      "words": { "en": ["bee"], "fr": ["abeille"] }
+    },
+    {
+      "id": "ladybug",
+      "parent": "animals",
+      "label": { "en": "Ladybug", "fr": "Coccinelle" },
+      "words": { "en": ["ladybug", "ladybird"], "fr": ["coccinelle"] }
+    },
+    {
+      "id": "turtle",
+      "parent": "animals",
+      "label": { "en": "Turtle", "fr": "Tortue" },
+      "words": { "en": ["turtle"], "fr": ["tortue"] }
+    },
+    {
+      "id": "rabbit",
+      "parent": "animals",
+      "label": { "en": "Rabbit", "fr": "Lapin" },
+      "words": { "en": ["rabbit", "bunny", "bunnies"], "fr": ["lapin"] }
+    },
+    {
+      "id": "dinosaur",
+      "parent": "animals",
+      "label": { "en": "Dinosaur", "fr": "Dinosaure" },
+      "words": { "en": ["dinosaur", "dino"], "fr": ["dinosaure"] },
+      "hints": ["rex", "pterodactyl"]
+    },
+    {
+      "id": "under-the-sea",
+      "parent": null,
+      "label": { "en": "Under the sea", "fr": "Fonds marins" },
+      "words": { "en": ["under the sea", "ocean", "sea"], "fr": ["fonds marins", "mer"] }
+    },
+    {
+      "id": "fish",
+      "parent": "under-the-sea",
+      "label": { "en": "Fish", "fr": "Poisson" },
+      "words": { "en": ["fish"], "fr": ["poisson"] },
+      "hints": ["swordfish", "tuna"]
+    },
+    {
+      "id": "dolphin",
+      "parent": "under-the-sea",
+      "label": { "en": "Dolphin", "fr": "Dauphin" },
+      "words": { "en": ["dolphin"], "fr": ["dauphin"] }
+    },
+    {
+      "id": "whale",
+      "parent": "under-the-sea",
+      "label": { "en": "Whale", "fr": "Baleine" },
+      "words": { "en": ["whale"], "fr": ["baleine"] }
+    },
+    {
+      "id": "shark",
+      "parent": "under-the-sea",
+      "label": { "en": "Shark", "fr": "Requin" },
+      "words": { "en": ["shark"], "fr": ["requin"] }
+    },
+    {
+      "id": "octopus",
+      "parent": "under-the-sea",
+      "label": { "en": "Octopus", "fr": "Pieuvre" },
+      "words": { "en": ["octopus"], "fr": ["pieuvre"] }
+    },
+    {
+      "id": "seahorse",
+      "parent": "under-the-sea",
+      "label": { "en": "Seahorse", "fr": "Hippocampe" },
+      "words": { "en": ["seahorse"], "fr": ["hippocampe"] }
+    },
+    {
+      "id": "seashell",
+      "parent": "under-the-sea",
+      "label": { "en": "Seashell", "fr": "Coquillage" },
+      "words": { "en": ["seashell", "shell"], "fr": ["coquillage"] }
+    },
+    {
+      "id": "coral",
+      "parent": "under-the-sea",
+      "label": { "en": "Coral", "fr": "Corail" },
+      "words": { "en": ["coral"], "fr": ["corail", "coraux"] }
+    },
+    {
+      "id": "starfish",
+      "parent": "under-the-sea",
+      "label": { "en": "Starfish", "fr": "Étoile de mer" },
+      "words": { "en": ["starfish"], "fr": ["etoile de mer"] }
+    },
+    {
+      "id": "crab",
+      "parent": "under-the-sea",
+      "label": { "en": "Crab", "fr": "Crabe" },
+      "words": { "en": ["crab"], "fr": ["crabe"] }
+    },
+    {
+      "id": "mermaid",
+      "parent": "fantasy",
+      "label": { "en": "Mermaid", "fr": "Sirène" },
+      "words": { "en": ["mermaid"], "fr": ["sirene"] }
+    },
+    {
+      "id": "fantasy",
+      "parent": null,
+      "label": { "en": "Fantasy", "fr": "Fantastique" },
+      "words": { "en": ["fantasy"], "fr": ["fantastique"] },
+      "abstract": true,
+      "hints": ["magical"]
+    },
+    {
+      "id": "unicorn",
+      "parent": "fantasy",
+      "label": { "en": "Unicorn", "fr": "Licorne" },
+      "words": { "en": ["unicorn"], "fr": ["licorne"] }
+    },
+    {
+      "id": "dragon",
+      "parent": "fantasy",
+      "label": { "en": "Dragon", "fr": "Dragon" },
+      "words": { "en": ["dragon"], "fr": ["dragon"] }
+    },
+    {
+      "id": "esoteric",
+      "parent": null,
+      "label": { "en": "Esoteric", "fr": "Ésotérique" },
+      "words": { "en": ["esoteric", "mystical"], "fr": ["esoterique"] },
+      "abstract": true,
+      "hints": ["tarot"]
+    },
+    {
+      "id": "nature",
+      "parent": null,
+      "label": { "en": "Nature", "fr": "Nature" },
+      "words": { "en": ["nature"], "fr": ["nature"] },
+      "abstract": true
+    },
+    {
+      "id": "tree",
+      "parent": "nature",
+      "label": { "en": "Tree", "fr": "Arbre" },
+      "words": { "en": ["tree"], "fr": ["arbre"] }
+    },
+    {
+      "id": "palm-tree",
+      "parent": "tree",
+      "label": { "en": "Palm tree", "fr": "Palmier" },
+      "words": { "en": ["palm tree"], "fr": ["palmier"] }
+    },
+    {
+      "id": "forest",
+      "parent": "nature",
+      "label": { "en": "Forest", "fr": "Forêt" },
+      "words": { "en": ["forest"], "fr": ["foret"] }
+    },
+    {
+      "id": "mountain",
+      "parent": "nature",
+      "label": { "en": "Mountain", "fr": "Montagne" },
+      "words": { "en": ["mountain"], "fr": ["montagne"] }
+    },
+    {
+      "id": "flower",
+      "parent": "nature",
+      "label": { "en": "Flower", "fr": "Fleur" },
+      "words": { "en": ["flower"], "fr": ["fleur"] },
+      "hints": ["rose", "tulip", "sunflower"]
+    },
+    {
+      "id": "leaf",
+      "parent": "nature",
+      "label": { "en": "Leaf", "fr": "Feuille" },
+      "words": { "en": ["leaf", "leaves"], "fr": ["feuille"] },
+      "hints": ["monstera"]
+    },
+    {
+      "id": "mushroom",
+      "parent": "nature",
+      "label": { "en": "Mushroom", "fr": "Champignon" },
+      "words": { "en": ["mushroom"], "fr": ["champignon"] }
+    },
+    {
+      "id": "feather",
+      "parent": "nature",
+      "label": { "en": "Feather", "fr": "Plume" },
+      "words": { "en": ["feather"], "fr": ["plume"] }
+    },
+    {
+      "id": "jungle",
+      "parent": "nature",
+      "label": { "en": "Jungle", "fr": "Jungle" },
+      "words": { "en": ["jungle"], "fr": ["jungle"] }
+    },
+    {
+      "id": "sunset",
+      "parent": "nature",
+      "label": { "en": "Sunset", "fr": "Coucher de soleil" },
+      "words": { "en": ["sunset"], "fr": ["coucher de soleil"] }
+    },
+    {
+      "id": "beach",
+      "parent": "nature",
+      "label": { "en": "Beach", "fr": "Plage" },
+      "words": { "en": ["beach"], "fr": ["plage"] },
+      "hints": ["surfboard"]
+    },
+    {
+      "id": "sun",
+      "parent": "nature",
+      "label": { "en": "Sun", "fr": "Soleil" },
+      "words": { "en": ["sun"], "fr": ["soleil"] },
+      "hints": ["sunny", "sunshine"]
+    },
+    {
+      "id": "winter",
+      "parent": null,
+      "label": { "en": "Winter", "fr": "Hiver" },
+      "words": { "en": ["winter"], "fr": ["hiver"] },
+      "abstract": true
+    },
+    {
+      "id": "space",
+      "parent": null,
+      "label": { "en": "Space", "fr": "Espace" },
+      "words": { "en": ["space"], "fr": ["espace"] },
+      "hints": ["galaxy"]
+    },
+    {
+      "id": "moon",
+      "parent": "space",
+      "label": { "en": "Moon", "fr": "Lune" },
+      "words": { "en": ["moon"], "fr": ["lune"] }
+    },
+    {
+      "id": "planet",
+      "parent": "space",
+      "label": { "en": "Planet", "fr": "Planète" },
+      "words": { "en": ["planet"], "fr": ["planete"] }
+    },
+    {
+      "id": "astronaut",
+      "parent": "space",
+      "label": { "en": "Astronaut", "fr": "Astronaute" },
+      "words": { "en": ["astronaut"], "fr": ["astronaute"] }
+    },
+    {
+      "id": "rocket",
+      "parent": "space",
+      "label": { "en": "Rocket", "fr": "Fusée" },
+      "words": { "en": ["rocket"], "fr": ["fusee"] }
+    },
+    {
+      "id": "mandala",
+      "parent": "patterns",
+      "label": { "en": "Mandala", "fr": "Mandala" },
+      "words": { "en": ["mandala"], "fr": ["mandala"] }
+    },
+    {
+      "id": "patterns",
+      "parent": null,
+      "label": { "en": "Patterns", "fr": "Motifs" },
+      "words": { "en": ["pattern"], "fr": ["motif"] },
+      "abstract": true,
+      "hints": ["panel"]
+    },
+    {
+      "id": "geometric",
+      "parent": "patterns",
+      "label": { "en": "Geometric", "fr": "Géométrique" },
+      "words": { "en": ["geometric"], "fr": ["geometrique"] }
+    },
+    {
+      "id": "frame",
+      "parent": "patterns",
+      "label": { "en": "Frame", "fr": "Cadre" },
+      "words": { "en": ["frame"], "fr": ["cadre"] }
+    },
+    {
+      "id": "heart",
+      "parent": "shapes",
+      "label": { "en": "Heart", "fr": "Cœur" },
+      "words": { "en": ["heart"], "fr": ["coeur"] }
+    },
+    {
+      "id": "star",
+      "parent": "shapes",
+      "label": { "en": "Star", "fr": "Étoile" },
+      "words": { "en": ["star"], "fr": ["etoile"] }
+    },
+    {
+      "id": "shapes",
+      "parent": null,
+      "label": { "en": "Shapes", "fr": "Formes" },
+      "words": { "en": ["shape"], "fr": ["forme"] },
+      "abstract": true
+    },
+    {
+      "id": "alphabet",
+      "parent": "lettering",
+      "label": { "en": "Alphabet", "fr": "Alphabet" },
+      "words": { "en": ["alphabet", "letter"], "fr": ["alphabet", "lettre"] },
+      "hints": ["number", "punctuation"]
+    },
+    {
+      "id": "lettering",
+      "parent": null,
+      "label": { "en": "Lettering", "fr": "Lettrage" },
+      "words": { "en": ["lettering", "quote"], "fr": ["lettrage", "citation"] },
+      "abstract": true,
+      "hints": ["wordmark"]
+    },
+    {
+      "id": "transport",
+      "parent": null,
+      "label": { "en": "Transport", "fr": "Transport" },
+      "words": { "en": ["transport", "vehicle"], "fr": ["transport", "vehicule"] },
+      "abstract": true
+    },
+    {
+      "id": "car",
+      "parent": "transport",
+      "label": { "en": "Car", "fr": "Voiture" },
+      "words": { "en": ["car"], "fr": ["voiture"] },
+      "hints": ["corvette"]
+    },
+    {
+      "id": "camper-van",
+      "parent": "transport",
+      "label": { "en": "Camper van", "fr": "Westfalia" },
+      "words": { "en": ["camper van", "vw bus", "westfalia"], "fr": ["westfalia"] },
+      "abstract": true,
+      "hints": ["camper"]
+    },
+    {
+      "id": "airplane",
+      "parent": "transport",
+      "label": { "en": "Airplane", "fr": "Avion" },
+      "words": { "en": ["airplane", "plane"], "fr": ["avion"] }
+    },
+    {
+      "id": "helicopter",
+      "parent": "transport",
+      "label": { "en": "Helicopter", "fr": "Hélicoptère" },
+      "words": { "en": ["helicopter"], "fr": ["helicoptere"] }
+    },
+    {
+      "id": "bicycle",
+      "parent": "transport",
+      "label": { "en": "Bicycle", "fr": "Vélo" },
+      "words": { "en": ["bicycle", "bike"], "fr": ["velo"] }
+    },
+    {
+      "id": "motorcycle",
+      "parent": "transport",
+      "label": { "en": "Motorcycle", "fr": "Moto" },
+      "words": { "en": ["motorcycle"], "fr": ["moto"] }
+    },
+    {
+      "id": "boat",
+      "parent": "transport",
+      "label": { "en": "Boat", "fr": "Bateau" },
+      "words": { "en": ["boat", "ship"], "fr": ["bateau", "navire"] },
+      "hints": ["sailboat"]
+    },
+    {
+      "id": "train",
+      "parent": "transport",
+      "label": { "en": "Train", "fr": "Train" },
+      "words": { "en": ["train"], "fr": ["train"] }
+    },
+    {
+      "id": "cities-and-maps",
+      "parent": null,
+      "label": { "en": "Cities and maps", "fr": "Villes et cartes" },
+      "words": {
+        "en": ["cities and maps", "city", "cities", "map"],
+        "fr": ["villes et cartes", "ville", "carte"]
+      },
+      "abstract": true
+    },
+    {
+      "id": "world-map",
+      "parent": "cities-and-maps",
+      "label": { "en": "World map", "fr": "Carte du monde" },
+      "words": { "en": ["world map"], "fr": ["carte du monde"] }
+    },
+    {
+      "id": "new-york",
+      "parent": "cities-and-maps",
+      "label": { "en": "New York", "fr": "New York" },
+      "words": { "en": ["new york"], "fr": ["new york"] }
+    },
+    {
+      "id": "flag",
+      "parent": null,
+      "label": { "en": "Flag", "fr": "Drapeau" },
+      "words": { "en": ["flag"], "fr": ["drapeau"] }
+    },
+    {
+      "id": "sports",
+      "parent": null,
+      "label": { "en": "Sports", "fr": "Sport" },
+      "words": { "en": ["sport"], "fr": ["sport"] },
+      "abstract": true,
+      "hints": ["hockey", "basketball", "soccer", "football", "baseball"]
+    },
+    {
+      "id": "music",
+      "parent": null,
+      "label": { "en": "Music", "fr": "Musique" },
+      "words": { "en": ["music"], "fr": ["musique"] },
+      "hints": ["headphone", "soundwave", "waveform"]
+    },
+    {
+      "id": "guitar",
+      "parent": "music",
+      "label": { "en": "Guitar", "fr": "Guitare" },
+      "words": { "en": ["guitar"], "fr": ["guitare"] }
+    },
+    {
+      "id": "violin",
+      "parent": "music",
+      "label": { "en": "Violin", "fr": "Violon" },
+      "words": { "en": ["violin"], "fr": ["violon"] }
+    },
+    {
+      "id": "reading",
+      "parent": null,
+      "label": { "en": "Reading", "fr": "Lecture" },
+      "words": { "en": ["reading", "book"], "fr": ["lecture", "livre"] },
+      "abstract": true
+    },
+    {
+      "id": "the-little-prince",
+      "parent": "reading",
+      "label": { "en": "The Little Prince", "fr": "Petit Prince" },
+      "words": { "en": ["the little prince", "little prince"], "fr": ["petit prince"] }
+    },
+    {
+      "id": "tools",
+      "parent": null,
+      "label": { "en": "Tools", "fr": "Outils" },
+      "words": { "en": ["tool"], "fr": ["outil"] },
+      "abstract": true,
+      "hints": ["cnc"]
+    },
+    {
+      "id": "food",
+      "parent": null,
+      "label": { "en": "Food", "fr": "Nourriture" },
+      "words": { "en": ["food"], "fr": ["nourriture"] },
+      "hints": ["fruit"]
+    },
+    {
+      "id": "vegan",
+      "parent": "food",
+      "label": { "en": "Vegan", "fr": "Végane" },
+      "words": { "en": ["vegan"], "fr": ["vegane"] }
+    },
+    {
+      "id": "coffee",
+      "parent": "food",
+      "label": { "en": "Coffee", "fr": "Café" },
+      "words": { "en": ["coffee"], "fr": ["cafe"] },
+      "hints": ["espresso"]
+    },
+    {
+      "id": "wine",
+      "parent": "food",
+      "label": { "en": "Wine", "fr": "Vin" },
+      "words": { "en": ["wine"], "fr": ["vin"] }
+    },
+    {
+      "id": "cake",
+      "parent": "food",
+      "label": { "en": "Cake", "fr": "Gâteau" },
+      "words": { "en": ["cake"], "fr": ["gateau"] },
+      "hints": ["cupcake"]
+    },
+    {
+      "id": "people",
+      "parent": null,
+      "label": { "en": "People", "fr": "Personnes" },
+      "words": { "en": ["people"], "fr": ["personne"] },
+      "abstract": true,
+      "hints": ["celebrities", "celebrity"]
+    },
+    {
+      "id": "woman",
+      "parent": "people",
+      "label": { "en": "Woman", "fr": "Femme" },
+      "words": { "en": ["woman", "women", "girl"], "fr": ["femme", "fille"] }
+    },
+    {
+      "id": "baby",
+      "parent": "people",
+      "label": { "en": "Baby", "fr": "Bébé" },
+      "words": { "en": ["baby", "babies"], "fr": ["bebe"] }
+    },
+    {
+      "id": "family",
+      "parent": "people",
+      "label": { "en": "Family", "fr": "Famille" },
+      "words": { "en": ["family", "families"], "fr": ["famille"] },
+      "abstract": true,
+      "hints": ["mommy", "daddy", "mom", "dad", "papa", "maman"]
+    },
+    {
+      "id": "birthday",
+      "parent": null,
+      "label": { "en": "Birthday", "fr": "Anniversaire" },
+      "words": { "en": ["birthday"], "fr": ["anniversaire"] },
+      "abstract": true
+    },
+    {
+      "id": "wedding",
+      "parent": null,
+      "label": { "en": "Wedding", "fr": "Mariage" },
+      "words": { "en": ["wedding"], "fr": ["mariage"] }
+    },
+    {
+      "id": "puzzle",
+      "parent": null,
+      "label": { "en": "Puzzle", "fr": "Puzzle" },
+      "words": { "en": ["puzzle", "jigsaw"], "fr": ["puzzle", "casse tete"] }
+    },
+    {
+      "id": "logo",
+      "parent": null,
+      "label": { "en": "Logo", "fr": "Logo" },
+      "words": { "en": ["logo"], "fr": ["logo"] },
+      "abstract": true,
+      "hints": ["emblem", "crest", "badge"]
+    },
+    {
+      "id": "pixel-art",
+      "parent": null,
+      "label": { "en": "Pixel art", "fr": "Pixel art" },
+      "words": { "en": ["pixel art", "pixel"], "fr": ["pixel art", "pixel"] }
+    },
+    {
+      "id": "retro",
+      "parent": null,
+      "label": { "en": "Retro", "fr": "Rétro" },
+      "words": { "en": ["retro", "vintage"], "fr": ["retro"] },
+      "abstract": true
+    },
+    {
+      "id": "salvador-dali",
+      "parent": "people",
+      "label": { "en": "Salvador Dalí", "fr": "Dalí" },
+      "words": { "en": ["salvador dali", "dali"], "fr": ["salvador dali", "dali"] },
+      "abstract": true
+    },
+    {
+      "id": "sign",
+      "parent": null,
+      "label": { "en": "Sign", "fr": "Enseigne" },
+      "words": { "en": ["sign"], "fr": ["enseigne"] },
+      "abstract": true
+    }
+  ],
+  "glossary": [
+    { "en": ["black"], "fr": ["noir", "noire"] },
+    { "en": ["white"], "fr": ["blanc", "blanche"] },
+    { "en": ["red"], "fr": ["rouge"] },
+    { "en": ["blue"], "fr": ["bleu", "bleue"] },
+    { "en": ["green"], "fr": ["vert", "verte"] },
+    { "en": ["yellow"], "fr": ["jaune"] },
+    { "en": ["brown"], "fr": ["brun", "brune", "marron"] },
+    { "en": ["grey", "gray"], "fr": ["gris", "grise"] },
+    { "en": ["gold", "golden"], "fr": ["or", "dore", "doree"] },
+    { "en": ["silver"], "fr": ["argent"] },
+    { "en": ["big", "large"], "fr": ["grand", "grande"] },
+    { "en": ["small", "little"], "fr": ["petit", "petite"] },
+    { "en": ["cute"], "fr": ["mignon", "mignonne"] },
+    { "en": ["happy", "merry"], "fr": ["joyeux", "joyeuse"] },
+    { "en": ["night"], "fr": ["nuit"] },
+    { "en": ["hat"], "fr": ["chapeau"] },
+    { "en": ["ball"], "fr": ["boule"] },
+    { "en": ["glasses"], "fr": ["lunettes"] },
+    { "en": ["head"], "fr": ["tete"] },
+    { "en": ["face"], "fr": ["visage"] },
+    { "en": ["hand"], "fr": ["main"] },
+    { "en": ["eye", "eyes"], "fr": ["oeil", "yeux"] },
+    { "en": ["foot", "feet"], "fr": ["pied"] },
+    { "en": ["paw"], "fr": ["patte"] },
+    { "en": ["bone"], "fr": ["os"] },
+    { "en": ["wing"], "fr": ["aile"] },
+    { "en": ["man", "men"], "fr": ["homme"] },
+    { "en": ["boy"], "fr": ["garcon"] },
+    { "en": ["king"], "fr": ["roi"] },
+    { "en": ["queen"], "fr": ["reine"] },
+    { "en": ["princess"], "fr": ["princesse"] },
+    { "en": ["angel"], "fr": ["ange"] },
+    { "en": ["mom", "mommy", "mother"], "fr": ["maman", "mere"] },
+    { "en": ["dad", "daddy", "father"], "fr": ["papa", "pere"] },
+    { "en": ["child", "children", "kid"], "fr": ["enfant"] },
+    { "en": ["house"], "fr": ["maison"] },
+    { "en": ["castle"], "fr": ["chateau"] },
+    { "en": ["door"], "fr": ["porte"] },
+    { "en": ["window"], "fr": ["fenetre"] },
+    { "en": ["chair"], "fr": ["chaise"] },
+    { "en": ["clock"], "fr": ["horloge"] },
+    { "en": ["lamp"], "fr": ["lampe"] },
+    { "en": ["light"], "fr": ["lumiere"] },
+    { "en": ["candle"], "fr": ["bougie"] },
+    { "en": ["mirror"], "fr": ["miroir"] },
+    { "en": ["box", "boxes"], "fr": ["boite"] },
+    { "en": ["key"], "fr": ["cle"] },
+    { "en": ["wheel"], "fr": ["roue"] },
+    { "en": ["hammer"], "fr": ["marteau"] },
+    { "en": ["scissors"], "fr": ["ciseaux"] },
+    { "en": ["ladder"], "fr": ["echelle"] },
+    { "en": ["basket"], "fr": ["panier"] },
+    { "en": ["bottle"], "fr": ["bouteille"] },
+    { "en": ["glass"], "fr": ["verre"] },
+    { "en": ["knife", "knives"], "fr": ["couteau"] },
+    { "en": ["fork"], "fr": ["fourchette"] },
+    { "en": ["spoon"], "fr": ["cuillere"] },
+    { "en": ["snow"], "fr": ["neige"] },
+    { "en": ["rain"], "fr": ["pluie"] },
+    { "en": ["cloud"], "fr": ["nuage"] },
+    { "en": ["rainbow"], "fr": ["arc en ciel"] },
+    { "en": ["fire"], "fr": ["feu"] },
+    { "en": ["water"], "fr": ["eau"] },
+    { "en": ["river"], "fr": ["riviere"] },
+    { "en": ["lake"], "fr": ["lac"] },
+    { "en": ["garden"], "fr": ["jardin"] },
+    { "en": ["branch"], "fr": ["branche"] },
+    { "en": ["summer"], "fr": ["ete"] },
+    { "en": ["spring"], "fr": ["printemps"] },
+    { "en": ["autumn", "fall"], "fr": ["automne"] },
+    { "en": ["gift", "present"], "fr": ["cadeau"] },
+    { "en": ["bell"], "fr": ["cloche"] },
+    { "en": ["crown"], "fr": ["couronne"] },
+    { "en": ["love"], "fr": ["amour"] },
+    { "en": ["school"], "fr": ["ecole"] },
+    { "en": ["cross"], "fr": ["croix"] },
+    { "en": ["circle"], "fr": ["cercle", "rond"] },
+    { "en": ["square"], "fr": ["carre"] },
+    { "en": ["outline"], "fr": ["contour"] },
+    { "en": ["tattoo"], "fr": ["tatouage"] },
+    { "en": ["apple"], "fr": ["pomme"] },
+    { "en": ["strawberry", "strawberries"], "fr": ["fraise"] },
+    { "en": ["cherry", "cherries"], "fr": ["cerise"] },
+    { "en": ["bread"], "fr": ["pain"] },
+    { "en": ["cheese"], "fr": ["fromage"] },
+    { "en": ["beer"], "fr": ["biere"] },
+    { "en": ["cookie"], "fr": ["biscuit"] },
+    { "en": ["kitten"], "fr": ["chaton"] },
+    { "en": ["puppy", "puppies"], "fr": ["chiot"] },
+    { "en": ["cow"], "fr": ["vache"] },
+    { "en": ["pig"], "fr": ["cochon"] },
+    { "en": ["sheep"], "fr": ["mouton"] },
+    { "en": ["goat"], "fr": ["chevre"] },
+    { "en": ["chicken", "hen"], "fr": ["poulet", "poule"] },
+    { "en": ["rooster"], "fr": ["coq"] },
+    { "en": ["duck"], "fr": ["canard"] },
+    { "en": ["mouse", "mice"], "fr": ["souris"] },
+    { "en": ["squirrel"], "fr": ["ecureuil"] },
+    { "en": ["hedgehog"], "fr": ["herisson"] },
+    { "en": ["giraffe"], "fr": ["girafe"] },
+    { "en": ["zebra"], "fr": ["zebre"] },
+    { "en": ["tiger"], "fr": ["tigre"] },
+    { "en": ["penguin"], "fr": ["pingouin", "manchot"] },
+    { "en": ["snail"], "fr": ["escargot"] },
+    { "en": ["lobster"], "fr": ["homard"] },
+    { "en": ["parrot"], "fr": ["perroquet"] },
+    { "en": ["swan"], "fr": ["cygne"] },
+    { "en": ["eagle"], "fr": ["aigle"] },
+    { "en": ["tulip"], "fr": ["tulipe"] },
+    { "en": ["sunflower"], "fr": ["tournesol"] }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "name": "svg-owl",
+  "version": "0.1.0",
+  "description": "Search your own folder of SVG drawings, by word or by description, in English and French. Local and offline.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^24.15.0 || >=26.0.0"
+  },
+  "scripts": {
+    "ng": "ng",
+    "start": "npm run build && npm run server",
+    "dev": "concurrently -k -n api,web -c blue,green \"node --watch server/server.mjs\" \"ng serve --proxy-config proxy.conf.json\"",
+    "build": "ng build",
+    "test": "node --test test/*.test.mjs",
+    "server": "node server/server.mjs",
+    "index": "node server/indexer.mjs",
+    "format": "prettier --check server src test/*.mjs"
+  },
+  "dependencies": {
+    "@angular/cdk": "^22.3.5",
+    "@angular/common": "^22.3.4",
+    "@angular/compiler": "^22.3.4",
+    "@angular/core": "^22.3.4",
+    "@angular/forms": "^22.3.4",
+    "@angular/material": "^22.3.5",
+    "@angular/platform-browser": "^22.3.4",
+    "@fontsource/roboto": "^5.3.1",
+    "@resvg/resvg-js": "^2.6.2",
+    "material-symbols": "^0.51.0",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.9.1"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.3.2",
+    "@angular/cli": "^22.3.2",
+    "@angular/compiler-cli": "^22.3.4",
+    "concurrently": "^9.2.5",
+    "prettier": "^3.10.3",
+    "typescript": "~6.0.2"
+  }
+}
