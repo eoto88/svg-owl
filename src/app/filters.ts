@@ -7,6 +7,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { CollectionPanel } from './collection-panel';
 import { LanguageService } from './i18n/language.service';
 import { LibraryService } from './library.service';
 import { COMMERCIAL, FEATURES, Flag, OTHER_FLAGS } from './models';
@@ -17,6 +18,7 @@ const SHORT_LIST = 24;
   selector: 'app-filters',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    CollectionPanel,
     FormsModule,
     MatButtonModule,
     MatCheckboxModule,
@@ -39,6 +41,26 @@ const SHORT_LIST = 24;
     <mat-slide-toggle [ngModel]="f().group" (ngModelChange)="lib.change({ group: $event })">
       {{ t().groupLayers }}
     </mat-slide-toggle>
+
+    @if (lib.collections().length) {
+      <div class="fields">
+        <mat-form-field subscriptSizing="dynamic">
+          <mat-label>{{ t().collection }}</mat-label>
+          <mat-select
+            [ngModel]="f().collection"
+            (ngModelChange)="lib.change({ collection: $event })"
+          >
+            <mat-option value="">{{ t().all }}</mat-option>
+            @for (c of lib.collections(); track c.id) {
+              <mat-option [value]="c.id">{{ c.name }} ({{ c.n }})</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        @if (collection(); as c) {
+          <app-collection-panel [collection]="c" />
+        }
+      </div>
+    }
 
     <h3>{{ t().features }}</h3>
     @for (p of features; track p) {
@@ -169,6 +191,9 @@ export class FiltersPanel {
   protected readonly t = this.language.t;
   protected readonly f = this.lib.filters;
   protected readonly features = FEATURES;
+  protected readonly collection = computed(() =>
+    this.lib.collections().find((c) => c.id === this.f().collection),
+  );
   protected readonly others = OTHER_FLAGS;
   protected readonly commercial = [...COMMERCIAL, 'unknown'] as const;
   /** The chosen license stays in the list, even when no drawing has it any more. */

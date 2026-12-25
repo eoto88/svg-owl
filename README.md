@@ -42,6 +42,7 @@ This installs [OpenCLIP](https://github.com/mlfoundations/open_clip) in `clip/.v
 - **Tags**: taken from the names of folders and files. A tag that you add or remove is never overwritten by indexing, and follows the file when it is renamed or moved.
 - **Several drawings**: tick the cards (or Ctrl + click), or use "Select all", then change their tags or their origin.
 - **Origin and license**: author, source, license, commercial use and the credit to give. Filter a folder, select all and fill everything in at once; a batch only fills what is empty, unless you choose to replace. What a file says about itself, and the license texts delivered next to it, are shown as hints: nothing is saved until you decide.
+- **Collections**: group drawings by project, without touching the folders. A collection shows how many of its drawings are not allowed for commercial use, or unknown, and copies the credits to give.
 - **Group layers**: a drawing delivered as one file per layer appears only once; its layers are in the details.
 - **Silhouette, line art and one piece** are estimates. Correct them in the details if needed.
 
@@ -68,7 +69,7 @@ Names that contain "rex" then get the tag "Dog", and "free sample" is ignored.
 | `DATA_DIR` | `data/`                            | Index, tags and thumbnails             |
 | `PORT`     | `8090`                             | Local port, open to this computer only |
 
-Your tags, notes, favorites and origins are in `data/library.db`: keep a copy of it. An [encrypted backup to S3 storage](docs/backup.md) is available and off by default.
+Your tags, notes, favorites, origins and collections are in `data/library.db`: keep a copy of it. An [encrypted backup to S3 storage](docs/backup.md) is available and off by default.
 
 ## Contributing
 

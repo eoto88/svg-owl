@@ -1,6 +1,6 @@
 # Encrypted backup
 
-Optional. Every day, [restic](https://restic.net) sends the folder of drawings and the database (tags, notes, favorites) to S3-compatible storage. It checks the repository every week and tries a restoration every month. A failure shows a notification and a warning in SVG Owl.
+Optional. Every day, [restic](https://restic.net) sends the folder of drawings and the database (tags, notes, favorites, origins, collections) to S3-compatible storage. It checks the repository every week and tries a restoration every month. A failure shows a notification and a warning in SVG Owl.
 
 Your storage provider may charge for it.
 

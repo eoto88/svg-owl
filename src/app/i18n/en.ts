@@ -106,6 +106,21 @@ export const en = {
   use: 'Use',
   licenseTexts: 'Texts delivered in the same folder:',
 
+  collection: 'Collection',
+  collections: 'Collections',
+  collectionName: 'Name of the collection',
+  addToCollection: 'Add to a collection',
+  removeFromCollection: 'Remove from the collection',
+  addedToCollection: (name: string, n: number) => `${plural(n, 'drawing')} added to “${name}”.`,
+  rightsUnknown: (n: number) => `${plural(n, 'drawing')} with unknown commercial use`,
+  notForSale: (n: number) => `${plural(n, 'drawing')} not allowed for commercial use`,
+  copyCredits: 'Copy the credits',
+  creditsCopied: (n: number) => `Credits copied for ${plural(n, 'drawing')}.`,
+  originUnknown: 'origin unknown',
+  delete: 'Delete',
+  confirmDelete: 'Delete the collection',
+  deleteHelp: 'Its drawings stay in the library.',
+
   view: (name: string) => `View ${name}`,
   select: (name: string) => `Select ${name}`,
   favorite: 'Favorite',
@@ -156,6 +171,8 @@ export const en = {
   /** By error code of the server; its English message is shown for the others. */
   errors: {
     drawing_not_found: 'Drawing not found.',
+    collection_exists: 'Another collection already has this name.',
+    collection_not_found: 'This collection no longer exists.',
     file_gone: 'The file no longer exists: refresh the index.',
     launch_failed: 'The program could not be started.',
     internal: 'Internal error: see the server log.',

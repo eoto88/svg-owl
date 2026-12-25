@@ -58,6 +58,17 @@ export interface License {
   label: { en: string; fr: string };
 }
 
+export interface Collection {
+  id: number;
+  name: string;
+  note: string;
+  /** A series counts as one drawing. */
+  n: number;
+  /** Drawings whose commercial use is unknown, or not allowed. */
+  unknown: number;
+  forbidden: number;
+}
+
 export const FEATURES = ['silhouette', 'line_art', 'one_piece', 'layered'] as const;
 export type Feature = (typeof FEATURES)[number];
 
@@ -93,6 +104,8 @@ export interface Details {
   favorite: boolean;
   note: string;
   origin: Origin;
+  /** Ids of the collections. */
+  collections: number[];
   /** License files delivered with the drawing. */
   licenseTexts: { id: number; path: string }[];
   tags: { tag: string; source: string; state: 'accepted' | 'suggested'; score: number | null }[];
@@ -129,6 +142,8 @@ export interface Filters {
   colors: string;
   complexity: string;
   folder: string;
+  /** Id, or an empty text. */
+  collection: number | '';
   license: string;
   commercial: Commercial | 'unknown';
   tags: string[];
@@ -141,6 +156,7 @@ export const NO_FILTERS: Filters = {
   colors: '',
   complexity: '',
   folder: '',
+  collection: '',
   license: '',
   commercial: '',
   tags: [],

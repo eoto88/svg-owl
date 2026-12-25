@@ -7,6 +7,7 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { LanguageService } from './i18n/language.service';
 import { LibraryService } from './library.service';
+import { CollectionField } from './collection-field';
 import { DetailsPanel } from './details';
 import { FiltersPanel } from './filters';
 import { Gallery } from './gallery';
@@ -23,6 +24,7 @@ const DAYS_WITHOUT_BACKUP = 7;
     MatIconModule,
     MatMenuModule,
     MatProgressBarModule,
+    CollectionField,
     DetailsPanel,
     FiltersPanel,
     Gallery,
@@ -96,6 +98,12 @@ const DAYS_WITHOUT_BACKUP = 7;
               {{ t().remove }}
             </button>
             <button mat-button (click)="editOrigin()">{{ t().origin }}…</button>
+            <app-collection-field [hashes]="chosen()" />
+            @if (lib.filters().collection; as id) {
+              <button mat-button (click)="removeFrom(id)">
+                {{ t().removeFromCollection }}
+              </button>
+            }
             <button mat-button (click)="lib.selectAll()">{{ t().selectAll }}</button>
             <button mat-button (click)="lib.clearSelection()">{{ t().cancel }}</button>
           } @else {
@@ -197,7 +205,8 @@ const DAYS_WITHOUT_BACKUP = 7;
       flex-wrap: wrap;
       gap: 4px 8px;
       min-height: 48px;
-      padding: 0 16px;
+      padding: 6px 16px;
+      box-sizing: border-box;
     }
     .work {
       margin-left: auto;
@@ -209,6 +218,9 @@ const DAYS_WITHOUT_BACKUP = 7;
       border: 1px solid var(--mat-sys-outline);
       border-radius: 8px;
       font: inherit;
+    }
+    app-collection-field {
+      width: 250px;
     }
     .empty {
       padding: 32px 16px;
@@ -239,6 +251,8 @@ export class App {
   protected readonly t = this.language.t;
   private readonly dialog = inject(MatDialog);
   protected readonly batchTag = signal('');
+
+  protected readonly chosen = computed(() => [...this.lib.selection()]);
 
   protected readonly summary = computed(() => {
     const list = this.lib.drawings();
@@ -277,6 +291,12 @@ export class App {
 
   protected editOrigin(): void {
     this.dialog.open(OriginDialog, { width: '480px' });
+  }
+
+  /** The drawings leave the display: they do not stay selected. */
+  protected async removeFrom(collection: number): Promise<void> {
+    await this.lib.removeFromCollection(collection, this.chosen());
+    this.lib.clearSelection();
   }
 
   protected batch(action: 'add' | 'remove'): void {

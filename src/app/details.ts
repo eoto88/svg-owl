@@ -16,6 +16,7 @@ import { MatChipsModule } from '@angular/material/chips';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
+import { CollectionField } from './collection-field';
 import { LanguageService } from './i18n/language.service';
 import { LibraryService } from './library.service';
 import { Drawing, FEATURES, Feature, Origin, thumbnail } from './models';
@@ -25,6 +26,7 @@ import { OriginForm } from './origin-form';
   selector: 'app-details',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    CollectionField,
     FormsModule,
     MatAutocompleteModule,
     MatButtonModule,
@@ -126,6 +128,21 @@ import { OriginForm } from './origin-form';
           </div>
         }
       }
+
+      <h3>{{ t().collections }}</h3>
+      @if (collections().length) {
+        <mat-chip-set [attr.aria-label]="t().collections">
+          @for (c of collections(); track c.id) {
+            <mat-chip (removed)="lib.removeFromCollection(c.id, [d.hash])">
+              {{ c.name }}
+              <button matChipRemove [attr.aria-label]="t().removeTag(c.name)">
+                <mat-icon>cancel</mat-icon>
+              </button>
+            </mat-chip>
+          }
+        </mat-chip-set>
+      }
+      <app-collection-field [hashes]="[d.hash]" [except]="d.collections" />
 
       <h3>{{ t().features }}</h3>
       @for (p of features; track p) {
@@ -366,6 +383,10 @@ export class DetailsPanel {
     ].join(' · ');
   });
 
+  protected readonly collections = computed(() => {
+    const ids = this.lib.details()?.collections ?? [];
+    return this.lib.collections().filter((c) => ids.includes(c.id));
+  });
   /** Only web addresses become links. */
   protected readonly link = computed(() => {
     const source = this.lib.details()?.origin.source ?? '';

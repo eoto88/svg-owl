@@ -55,6 +55,17 @@ export function openDatabase(file = DB_FILE) {
       commercial TEXT NOT NULL DEFAULT '' CHECK (commercial IN ('', 'yes', 'conditions', 'no')),
       credit TEXT NOT NULL DEFAULT ''      -- exact words that the author asks for
     );
+    CREATE TABLE IF NOT EXISTS collections (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL UNIQUE COLLATE NOCASE,
+      note TEXT NOT NULL DEFAULT ''
+    );
+    CREATE TABLE IF NOT EXISTS collection_drawings (
+      collection_id INTEGER NOT NULL REFERENCES collections(id) ON DELETE CASCADE,
+      hash TEXT NOT NULL REFERENCES drawings(hash) ON DELETE CASCADE,
+      PRIMARY KEY (collection_id, hash)
+    );
+    CREATE INDEX IF NOT EXISTS collection_drawings_hash ON collection_drawings(hash);
     CREATE TABLE IF NOT EXISTS license_texts (id INTEGER PRIMARY KEY, path TEXT NOT NULL UNIQUE);
     CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT);
     CREATE VIRTUAL TABLE IF NOT EXISTS search USING fts5(

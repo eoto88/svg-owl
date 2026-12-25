@@ -342,3 +342,51 @@ test('origin: applies to every layer of a series', async () => {
   await setOrigin(drawing('Sun/Sun_Layer2.svg').hash, { author: 'Sol' });
   assert.equal((await details(drawing('Sun/Sun_Layer1.svg').hash)).origin.author, 'Sol');
 });
+
+test('collections: drawings grouped by project', async () => {
+  const api = async (method, path, body) => {
+    const r = await call(method, `/api/collections${path}`, { body });
+    return { status: r.status, body: JSON.parse(r.text) };
+  };
+  const created = await api('POST', '', { name: ' Salon  ' });
+  assert.deepEqual([created.status, created.body.name, created.body.n], [201, 'Salon', 0]);
+  const { id } = created.body;
+  assert.equal((await api('POST', '', { name: 'salon' })).status, 409, 'same name');
+  assert.equal((await api('POST', '', { name: ' ' })).status, 400);
+
+  const [cat, bee, sun] = ['kitty/cat 1.svg', 'insects/bee.svg', 'Sun/Sun_Layer2.svg'].map(
+    (p) => drawing(p).hash,
+  );
+  await api('POST', `/${id}/drawings`, { add: [cat, bee, sun] });
+  await api('POST', `/${id}/drawings`, { add: [cat] });
+  await setOrigin(cat, { ...NO_ORIGIN, commercial: 'no', credit: 'By Zoe' });
+  const [c] = (await api('GET', '')).body;
+  assert.deepEqual([c.n, c.unknown, c.forbidden], [3, 2, 1], 'a series counts once');
+  assert.equal((await results(`collection=${id}`)).length, 4, 'with all its layers');
+  assert.deepEqual((await details(cat)).collections, [id]);
+  const credits = (await api('GET', `/${id}/credits`)).body;
+  assert.deepEqual(
+    credits.map((x) => [x.name, x.credit]),
+    [
+      ['bee', ''],
+      ['cat 1', 'By Zoe'],
+      ['Sun_Layer2', ''],
+    ],
+  );
+
+  // The place of a drawing follows its file, even when that is its only choice.
+  await write('insects/bee.svg', unique());
+  await index(db);
+  assert.notEqual(drawing('insects/bee.svg').hash, bee);
+  assert.ok((await results(`collection=${id}`)).includes('bee'));
+
+  assert.equal((await api('PATCH', `/${id}`, { name: 'Market', note: 'June' })).body.note, 'June');
+  await api('POST', `/${id}/drawings`, { remove: [sun] });
+  assert.equal((await results(`collection=${id}`)).length, 2, 'the series leaves as a whole');
+  const before = fileCount();
+  assert.equal((await api('DELETE', `/${id}`, {})).status, 200);
+  assert.equal((await api('PATCH', `/${id}`, { name: 'X' })).status, 404);
+  assert.equal(fileCount(), before);
+  assert.equal((await details(cat)).origin.credit, 'By Zoe');
+  assert.deepEqual((await details(cat)).collections, []);
+});

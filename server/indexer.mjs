@@ -118,6 +118,7 @@ const hasChoices = (db, hash) =>
     db,
     `SELECT 1 FROM drawings WHERE hash = ? AND (favorite = 1 OR note <> '' OR corrections <> '{}'
        OR EXISTS (SELECT 1 FROM origins o WHERE o.hash = drawings.hash)
+       OR EXISTS (SELECT 1 FROM collection_drawings c WHERE c.hash = drawings.hash)
        OR EXISTS (SELECT 1 FROM drawing_tags t WHERE t.hash = drawings.hash AND (t.source = 'manual' OR t.state = 'rejected')))`,
   ).get(hash);
 
@@ -138,6 +139,11 @@ function carryChoices(db, from, to) {
     db,
     `INSERT INTO origins (hash, author, source, license, commercial, credit)
      SELECT ?, author, source, license, commercial, credit FROM origins WHERE hash = ?`,
+  ).run(to, from);
+  sql(
+    db,
+    `INSERT INTO collection_drawings (collection_id, hash)
+     SELECT collection_id, ? FROM collection_drawings WHERE hash = ?`,
   ).run(to, from);
 }
 

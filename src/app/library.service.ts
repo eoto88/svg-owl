@@ -5,6 +5,7 @@ import { Observable, firstValueFrom } from 'rxjs';
 import { LanguageService } from './i18n/language.service';
 import {
   Change,
+  Collection,
   Details,
   Drawing,
   Facets,
@@ -30,6 +31,7 @@ export class LibraryService {
   readonly loading = signal(true);
   readonly searchingPictures = signal(false);
   readonly facets = signal<Facets>({ tags: [], folders: [], licenses: [] });
+  readonly collections = signal<Collection[]>([]);
   readonly licenses = signal<License[]>([]);
   readonly status = signal<Status | null>(null);
   readonly details = signal<Details | null>(null);
@@ -58,6 +60,7 @@ export class LibraryService {
     void this.loadVocabulary();
     void this.loadLicenses();
     void this.loadFacets();
+    void this.loadCollections();
     void this.followStatus();
   }
 
@@ -107,6 +110,7 @@ export class LibraryService {
     if (f.colors) p.set('colors', f.colors);
     if (f.complexity) p.set('complexity', f.complexity);
     if (f.folder) p.set('folder', f.folder);
+    if (f.collection) p.set('collection', String(f.collection));
     if (f.license) p.set('license', f.license);
     if (f.commercial) p.set('commercial', f.commercial);
     for (const t of f.tags) p.append('tag', t);
@@ -151,6 +155,57 @@ export class LibraryService {
     this.licenses.set(await this.call(this.http.get<License[]>('/api/licenses')));
   }
 
+  async loadCollections(): Promise<void> {
+    this.collections.set(await this.call(this.http.get<Collection[]>('/api/collections')));
+  }
+
+  /** @param name an existing collection, or a new one */
+  async addToCollection(name: string, hashes: string[]): Promise<void> {
+    const known = this.collections().find((c) => c.name.toLowerCase() === name.toLowerCase());
+    const { id } =
+      known ?? (await this.call(this.http.post<Collection>('/api/collections', { name })));
+    await this.fillCollection(id, { add: hashes });
+    this.message(this.language.t().addedToCollection(known?.name ?? name, hashes.length));
+  }
+
+  async removeFromCollection(id: number, hashes: string[]): Promise<void> {
+    await this.fillCollection(id, { remove: hashes });
+  }
+
+  private async fillCollection(
+    id: number,
+    change: { add?: string[]; remove?: string[] },
+  ): Promise<void> {
+    await this.call(this.http.post(`/api/collections/${id}/drawings`, change));
+    await this.loadCollections();
+    const open = this.details()?.hash;
+    if (open) void this.openDetails(open);
+    if (this.filters().collection === id) void this.search();
+  }
+
+  async updateCollection(id: number, change: { name?: string; note?: string }): Promise<void> {
+    try {
+      await this.call(this.http.patch(`/api/collections/${id}`, change));
+    } finally {
+      // Also after a refused name: the field shows the saved one again.
+      await this.loadCollections();
+    }
+  }
+
+  async deleteCollection(id: number): Promise<void> {
+    await this.call(this.http.delete(`/api/collections/${id}`, { body: {} }));
+    if (this.filters().collection === id) this.change({ collection: '' });
+    await this.loadCollections();
+    const open = this.details()?.hash;
+    if (open) void this.openDetails(open);
+  }
+
+  credits(id: number): Promise<(Origin & { name: string })[]> {
+    return this.call(
+      this.http.get<(Origin & { name: string })[]>(`/api/collections/${id}/credits`),
+    );
+  }
+
   async loadFacets(): Promise<void> {
     this.facets.set(await this.call(this.http.get<Facets>('/api/facets')));
   }
@@ -172,6 +227,7 @@ export class LibraryService {
       l.map((d) => (d.hash === hash ? { ...d, favorite: details.favorite } : d)),
     );
     if (change.tags || change.origin) void this.loadFacets();
+    if (change.origin) void this.loadCollections();
   }
 
   async open(hash: string, file: number, program: 'inkscape' | 'folder'): Promise<void> {
@@ -212,6 +268,7 @@ export class LibraryService {
     const hashes = [...this.selection()];
     await this.call(this.http.post('/api/origins/batch', { hashes, origin, replace }));
     this.message(this.language.t().originSaved(hashes.length));
+    void this.loadCollections();
     this.afterBatch();
   }
 
@@ -238,6 +295,7 @@ export class LibraryService {
       const still = status.index.running || status.clip.running;
       if (active && !still) {
         void this.loadFacets();
+        void this.loadCollections();
         void this.search();
       }
       active = still;

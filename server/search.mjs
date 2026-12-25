@@ -71,6 +71,12 @@ export async function search(db, clip, p) {
     where.push('d.complexity = ?');
     values.push(p.get('complexity'));
   }
+  if (p.get('collection')) {
+    where.push(
+      'EXISTS (SELECT 1 FROM collection_drawings c WHERE c.hash = d.hash AND c.collection_id = ?)',
+    );
+    values.push(Number(p.get('collection')) || 0);
+  }
   if (p.get('license')) {
     where.push('o.license = ?');
     values.push(p.get('license'));

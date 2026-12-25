@@ -6,6 +6,7 @@ import { createServer as createHttpServer } from 'node:http';
 import { dirname, extname, join, normalize, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { createClip } from './clip.mjs';
+import { changeCollection, collectionsOf, creditsOf, listCollections } from './collections.mjs';
 import { BACKUP_STATUS, CONFIG_FILE, PORT, STATIC_DIR, SVG_DIR, thumbnailPath } from './config.mjs';
 import {
   CORRECTABLE,
@@ -169,6 +170,7 @@ export function createServer({
       favorite: !!d.favorite,
       note: d.note,
       origin: originOf(db, hash),
+      collections: collectionsOf(db, hash),
       licenseTexts: licenseTexts(
         db,
         files.map((f) => f.path),
@@ -276,6 +278,50 @@ export function createServer({
     return hashes;
   }
 
+  function checkCollection(id) {
+    const found = sql(db, 'SELECT id FROM collections WHERE id = ?').get(Number(id) || 0);
+    if (!found) throw new HttpError(404, 'collection_not_found', 'Collection not found.');
+    return found.id;
+  }
+
+  /** @param id null to create a collection */
+  function saveCollection(id, { name, note }) {
+    if (id !== null) id = checkCollection(id);
+    if (name !== undefined || id === null) {
+      name = String(name ?? '')
+        .trim()
+        .slice(0, 100);
+      if (!name) throw new HttpError(400, 'invalid_request', 'Name expected.');
+      const same = sql(db, 'SELECT id FROM collections WHERE name = ?').get(name);
+      if (same && same.id !== id)
+        throw new HttpError(409, 'collection_exists', 'This name is already used.');
+    }
+    transaction(db, () => {
+      if (id === null)
+        id = Number(sql(db, 'INSERT INTO collections (name) VALUES (?)').run(name).lastInsertRowid);
+      else if (name) sql(db, 'UPDATE collections SET name = ? WHERE id = ?').run(name, id);
+      if (note !== undefined)
+        sql(db, 'UPDATE collections SET note = ? WHERE id = ?').run(
+          String(note).slice(0, 5000),
+          id,
+        );
+    });
+    return listCollections(db).find((c) => c.id === id);
+  }
+
+  function deleteCollection(id) {
+    sql(db, 'DELETE FROM collections WHERE id = ?').run(checkCollection(id));
+    return { ok: true };
+  }
+
+  function fillCollection(id, body) {
+    id = checkCollection(id);
+    const add = drawingList(body.add ?? []);
+    const remove = drawingList(body.remove ?? []);
+    transaction(db, () => changeCollection(db, id, { add, remove }));
+    return { ok: true };
+  }
+
   function batchOrigins(body) {
     const hashes = drawingList(body.hashes);
     const origin = readOrigin(body.origin);
@@ -328,6 +374,18 @@ export function createServer({
       case 'POST origins/:id':
         if (id !== 'batch') break;
         return send(res, 200, batchOrigins(await readBody(req)));
+      case 'GET collections':
+        return send(res, 200, listCollections(db));
+      case 'POST collections':
+        return send(res, 201, saveCollection(null, await readBody(req)));
+      case 'PATCH collections/:id':
+        return send(res, 200, saveCollection(id, await readBody(req)));
+      case 'DELETE collections/:id':
+        return send(res, 200, deleteCollection(id));
+      case 'POST collections/:id/drawings':
+        return send(res, 200, fillCollection(id, await readBody(req)));
+      case 'GET collections/:id/credits':
+        return send(res, 200, creditsOf(db, checkCollection(id)));
       case 'GET licenses':
         return send(res, 200, LICENSES);
       case 'POST license-texts/:id/open':
