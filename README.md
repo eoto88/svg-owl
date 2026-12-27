@@ -1,5 +1,11 @@
 # <img src="public/app-icon.svg" alt="" width="40" align="top"> SVG Owl
 
+[![CI](https://github.com/eoto88/svg-owl/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/eoto88/svg-owl/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/eoto88/svg-owl)](https://github.com/eoto88/svg-owl/releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![Node.js 24.15+ or 26+](https://img.shields.io/badge/node-24.15%2B%20%7C%2026%2B-5FA04E?logo=nodedotjs&logoColor=white)](https://nodejs.org)
+[![Platform: Linux](https://img.shields.io/badge/platform-Linux-FCC624?logo=linux&logoColor=black)](#install)
+
 Search your own folder of SVG drawings by keyword, theme, description ("owl on a branch") and features (silhouette, line art, stacked layers, complexity…). Made for people who collect files for laser cutting, plotting or engraving.
 
 - **Bilingual**: "cats" and "chats" give exactly the same results. The interface is in English or French.
