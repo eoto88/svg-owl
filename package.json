@@ -1,6 +1,6 @@
 {
   "name": "svg-owl",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Search your own folder of SVG drawings, by word or by description, in English and French. Local and offline.",
   "license": "MIT",
   "private": true,
